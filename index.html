@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>قهوة شموخ</title>
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#6f4e37" />
   <style>
     body {
@@ -25,7 +25,20 @@
       padding: 24px;
       box-shadow: 0 12px 30px rgba(0,0,0,.45);
     }
-    h1 { margin: 0 0 6px; font-size: 24px; color: #e6b88a; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #e6b88a;
+    }
+    h1 { margin: 0 0 4px; font-size: 24px; color: #e6b88a; }
     p { margin: 0 0 16px; color: #cbb9a8; font-size: 14px; }
     input {
       width: 100%;
@@ -100,16 +113,19 @@
 </head>
 <body>
   <div class="card">
-    <h1>قهوة شموخ ☕</h1>
-    <p>بطاقة الولاء الرقمية — كل 6 زيارات بطل قهوة مجاني</p>
+    <div class="brand">
+      <img src="./1797870729443.jpg" alt="شعار قهوة شموخ" />
+      <div>
+        <h1>قهوة شموخ ☕</h1>
+        <p style="margin:0;">بطاقة الولاء الرقمية — كل 6 زيارات بطل قهوة مجاني</p>
+      </div>
+    </div>
 
-    <!-- تسجيل الاسم فقط -->
     <div id="registerBox">
       <input id="nameInput" type="text" maxlength="15" placeholder="اكتب اسمك الأول فقط (مثال: أحمد أو سارة)" />
       <button onclick="saveProfile()">دخول إلى بطاقتي</button>
     </div>
 
-    <!-- واجهة البطاقة -->
     <div id="loyaltyBox" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>هلا <strong id="userName"></strong> 👋</div>
@@ -242,18 +258,18 @@
         status.textContent = 'لم يتم تفعيل الإشعارات.';
         return;
       }
-      const reg = await navigator.serviceWorker.register('/sw.js');
+      const reg = await navigator.serviceWorker.register('./sw.js');
       const s = getState();
       await reg.showNotification('قهوة شموخ ☕', {
         body: `هلا ${s.name}، تم تفعيل الإشعارات بنجاح!`,
-        icon: '/logo-shumookh.png',
-        badge: '/logo-shumookh.png'
+        icon: './1797870729443.jpg',
+        badge: './1797870729443.jpg'
       });
       status.textContent = 'تم تفعيل الإشعارات بشعار قهوة شموخ.';
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
     render();
   </script>
