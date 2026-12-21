@@ -64,4 +64,343 @@
       padding: 10px 6px; font-size: 13px;
     }
     .tab.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
-    .grid2 { display: grid; grid-
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .item {
+      background: #17110e; border: 1px solid #3c2b21; border-radius: 12px;
+      padding: 12px; margin-bottom: 8px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; background: #2f2118; color: #e6b88a;
+    }
+    .msg {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: #17110e; border: 1px solid #3c2b21; font-size: 13px; color: #e6b88a;
+    }
+    .hidden { display: none; }
+    @media (max-width: 560px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="loginCard">
+      <div class="brand" style="margin-bottom:14px;">
+        <img src="./1797870729443.jpg" alt="شعار قهوة شموخ" />
+        <div>
+          <h1>دخول إدارة قهوة شموخ</h1>
+          <div class="muted">رقم هاتف أو بريد إلكتروني + كلمة المرور</div>
+        </div>
+      </div>
+
+      <label>رقم الهاتف أو البريد الإلكتروني</label>
+      <input id="loginId" type="text" placeholder="مثال: 07700000000 أو admin@shumookh.iq" />
+
+      <label>كلمة المرور</label>
+      <input id="loginPass" type="password" placeholder="أدخل كلمة المرور" />
+
+      <button style="width:100%;" onclick="login()">تسجيل الدخول</button>
+      <div class="msg" id="loginMsg">الافتراضي: أي هاتف/بريد + كلمة المرور *999$ (وتكدر تغيرها من الإعدادات).</div>
+    </div>
+
+    <div class="hidden" id="panel">
+      <div class="card top">
+        <div class="brand">
+          <button class="icon-btn sec" title="الإعدادات" onclick="toggleSettings()">⚙️</button>
+          <div>
+            <h1>قهوة شموخ — الإدارة</h1>
+            <div class="muted" id="adminAccountLabel"></div>
+          </div>
+        </div>
+        <button class="sec" onclick="logout()">خروج</button>
+      </div>
+
+      <div class="card hidden" id="settingsCard">
+        <h2>إعدادات المدير</h2>
+        <div class="grid2">
+          <div>
+            <label>رقم الهاتف أو البريد المعتمد</label>
+            <input id="cfgAccount" type="text" />
+          </div>
+          <div>
+            <label>كلمة المرور الجديدة</label>
+            <input id="cfgPass" type="password" placeholder="اتركه فارغاً للإبقاء على الحالية" />
+          </div>
+          <div>
+            <label>خط العرض (SHOP_LAT)</label>
+            <input id="cfgLat" type="text" />
+          </div>
+          <div>
+            <label>خط الطول (SHOP_LNG)</label>
+            <input id="cfgLng" type="text" />
+          </div>
+        </div>
+        <div class="row">
+          <button onclick="saveSettings()">حفظ الإعدادات</button>
+          <button class="sec" onclick="copyCustomerLink()">نسخ رابط الزبون</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabOrders" onclick="switchTab('orders')">📦 الطلبات</button>
+        <button class="tab" id="tabDrinks" onclick="switchTab('drinks')">☕ المشروبات</button>
+        <button class="tab" id="tabSweets" onclick="switchTab('sweets')">🍰 الحلويات</button>
+        <button class="tab" id="tabCustomers" onclick="switchTab('customers')">👥 الزبائن</button>
+      </div>
+
+      <div class="card" id="secOrders">
+        <h2>الطلبات (سفري / دلفري)</h2>
+        <div id="ordersList"></div>
+      </div>
+
+      <div class="card hidden" id="secDrinks">
+        <h2>إضافة مشروب</h2>
+        <div class="grid2">
+          <input id="drinkName" type="text" placeholder="اسم المشروب" />
+          <input id="drinkPrice" type="number" placeholder="السعر (د.ع)" />
+        </div>
+        <div class="grid2">
+          <input id="drinkMedia" type="text" placeholder="رابط صورة أو فيديو قصير (اختياري)" />
+          <select id="drinkMediaType">
+            <option value="image">صورة</option>
+            <option value="video">مقطع فيديو قصير</option>
+          </select>
+        </div>
+        <button onclick="addMenuItem('drinks')">إضافة للمشروبات</button>
+        <div id="drinksList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card hidden" id="secSweets">
+        <h2>إضافة حلى</h2>
+        <div class="grid2">
+          <input id="sweetName" type="text" placeholder="اسم الحلى" />
+          <input id="sweetPrice" type="number" placeholder="السعر (د.ع)" />
+        </div>
+        <div class="grid2">
+          <input id="sweetMedia" type="text" placeholder="رابط صورة أو فيديو قصير (اختياري)" />
+          <select id="sweetMediaType">
+            <option value="image">صورة</option>
+            <option value="video">مقطع فيديو قصير</option>
+          </select>
+        </div>
+        <button onclick="addMenuItem('sweets')">إضافة للحلويات</button>
+        <div id="sweetsList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card hidden" id="secCustomers">
+        <h2>متابعة الزبائن باليوزر</h2>
+        <div class="grid2">
+          <input id="custCode" type="text" placeholder="اليوزر (مثال: 557m)" />
+          <input id="custName" type="text" placeholder="اسم الزبون" />
+        </div>
+        <button onclick="recordVisitByCode()">تسجيل زيارة / إضافة زبون</button>
+        <div id="customersList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="msg" id="panelMsg">جاهز.</div>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = 'shumookh_admin_v4';
+    const CUSTOMER_URL = 'https://kly248688-create.github.io/shumookh-coffee/';
+
+    function seed() {
+      return {
+        account: '',
+        passwordHash: btoa('*999$'),
+        lat: '36.3400',
+        lng: '43.1300',
+        drinks: [{ name: 'إسبريسو شموخ', price: 3000, media: '', type: 'image' }],
+        sweets: [{ name: 'تشيز كيك لوتس', price: 5000, media: '', type: 'image' }],
+        customers: [{ code: '557m', name: 'محمود', visits: 5 }],
+        orders: [
+          {
+            id: 'ORD-1001',
+            name: 'محمود',
+            code: '557m',
+            phone: '07700000000',
+            type: 'دلفري',
+            address: 'الموصل - الزهور',
+            item: 'لاتيه مثلج',
+            itemPrice: 4500,
+            deliveryFee: 2000,
+            status: 'بانتظار التسعير'
+          }
+        ]
+      };
+    }
+
+    function getStore() {
+      try {
+        return { ...seed(), ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') };
+      } catch {
+        return seed();
+      }
+    }
+
+    function saveStore(s) {
+      localStorage.setItem(STORE_KEY, JSON.stringify(s));
+    }
+
+    function setMsg(t) {
+      document.getElementById('panelMsg').textContent = t;
+    }
+
+    function login() {
+      const id = document.getElementById('loginId').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const s = getStore();
+      if (!id) return (document.getElementById('loginMsg').textContent = 'اكتب رقم الهاتف أو البريد.');
+      if (btoa(pass) !== s.passwordHash) {
+        document.getElementById('loginMsg').textContent = 'كلمة المرور غير صحيحة.';
+        return;
+      }
+      if (!s.account) s.account = id;
+      saveStore(s);
+
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('panel').classList.remove('hidden');
+      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + s.account;
+      document.getElementById('cfgAccount').value = s.account;
+      document.getElementById('cfgLat').value = s.lat;
+      document.getElementById('cfgLng').value = s.lng;
+      renderAll();
+    }
+
+    function logout() {
+      document.getElementById('loginPass').value = '';
+      document.getElementById('panel').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+    }
+
+    function toggleSettings() {
+      document.getElementById('settingsCard').classList.toggle('hidden');
+    }
+
+    function saveSettings() {
+      const s = getStore();
+      const acc = document.getElementById('cfgAccount').value.trim();
+      const newPass = document.getElementById('cfgPass').value;
+      if (acc) s.account = acc;
+      if (newPass.trim()) s.passwordHash = btoa(newPass.trim());
+      s.lat = document.getElementById('cfgLat').value.trim() || s.lat;
+      s.lng = document.getElementById('cfgLng').value.trim() || s.lng;
+      saveStore(s);
+      document.getElementById('cfgPass').value = '';
+      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + s.account;
+      setMsg('تم حفظ الإعدادات وتحديث كلمة المرور.');
+    }
+
+    async function copyCustomerLink() {
+      try {
+        await navigator.clipboard.writeText(CUSTOMER_URL);
+        setMsg('تم نسخ رابط الزبون.');
+      } catch {
+        setMsg(CUSTOMER_URL);
+      }
+    }
+
+    function switchTab(tab) {
+      ['orders', 'drinks', 'sweets', 'customers'].forEach(t => {
+        document.getElementById('sec' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+    }
+
+    function updateOrder(id, status) {
+      const s = getStore();
+      const o = s.orders.find(x => x.id === id);
+      if (!o) return;
+      const feeInput = document.getElementById('fee_' + id);
+      if (feeInput) o.deliveryFee = Number(feeInput.value) || 0;
+      o.status = status;
+      saveStore(s);
+      renderOrders();
+      setMsg(`تم تحديث الطلب ${id}: ${status} (المجموع: ${(o.itemPrice + o.deliveryFee).toLocaleString()} د.ع)`);
+    }
+
+    function addMenuItem(kind) {
+      const isDrink = kind === 'drinks';
+      const name = document.getElementById(isDrink ? 'drinkName' : 'sweetName').value.trim();
+      const price = Number(document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value) || 0;
+      const media = document.getElementById(isDrink ? 'drinkMedia' : 'sweetMedia').value.trim();
+      const type = document.getElementById(isDrink ? 'drinkMediaType' : 'sweetMediaType').value;
+      if (!name || !price) return setMsg('اكتب الاسم والسعر.');
+      const s = getStore();
+      s[kind].unshift({ name, price, media, type });
+      saveStore(s);
+      renderMenu(kind);
+      setMsg(`تمت إضافة ${name}.`);
+    }
+
+    function recordVisitByCode() {
+      const code = document.getElementById('custCode').value.trim().toLowerCase();
+      const name = document.getElementById('custName').value.trim() || 'زبون';
+      if (!code) return setMsg('اكتب يوزر الزبون.');
+      const s = getStore();
+      let c = s.customers.find(x => x.code.toLowerCase() === code);
+      if (!c) {
+        c = { code, name, visits: 1 };
+        s.customers.unshift(c);
+      } else {
+        c.visits = c.visits >= 6 ? 0 : c.visits + 1;
+      }
+      saveStore(s);
+      renderCustomers();
+      setMsg(`تم تحديث زيارة ${c.name} (${c.code}) -> ${c.visits}/6`);
+    }
+
+    function renderOrders() {
+      const s = getStore();
+      document.getElementById('ordersList').innerHTML = s.orders.map(o => `
+        <div class="item">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${o.id} — ${o.name} <span class="badge">${o.code}</span></strong>
+            <span class="badge">${o.type} • ${o.status}</span>
+          </div>
+          <div class="muted" style="margin:6px 0;">
+            الطلب: ${o.item} (${o.itemPrice.toLocaleString()} د.ع) | الهاتف: ${o.phone} | العنوان: ${o.address}
+          </div>
+          <div class="row">
+            <input id="fee_${o.id}" type="number" style="width:160px;margin:0;" value="${o.deliveryFee}" placeholder="كلفة التوصيل" />
+            <button onclick="updateOrder('${o.id}', 'قيد التجهيز')">تجهيز وتسعير</button>
+            <button class="sec" onclick="updateOrder('${o.id}', 'جاهز للاستلام')">جاهز</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMenu(kind) {
+      const s = getStore();
+      const target = document.getElementById(kind === 'drinks' ? 'drinksList' : 'sweetsList');
+      target.innerHTML = s[kind].map(i => `
+        <div class="item">
+          <strong>${i.name}</strong> — <span class="badge">${Number(i.price).toLocaleString()} د.ع</span>
+          <div class="muted">${i.media ? (i.type === 'video' ? 'فيديو: ' : 'صورة: ') + i.media : 'بدون وسائط'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCustomers() {
+      const s = getStore();
+      document.getElementById('customersList').innerHTML = s.customers.map(c => `
+        <div class="item row" style="justify-content:space-between;">
+          <div><strong>${c.name}</strong> <span class="badge">${c.code}</span></div>
+          <div>${c.visits}/6 ${c.visits >= 6 ? '<span class="badge">🎁 مستحق المكافأة</span>' : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderOrders();
+      renderMenu('drinks');
+      renderMenu('sweets');
+      renderCustomers();
+    }
+  </script>
+</body>
+</html>
