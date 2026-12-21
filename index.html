@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>قهوة شموخ</title>
+  <title>قهوة شموخ — منيو وبطاقة الولاء</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#6f4e37" />
   <style>
@@ -12,265 +12,345 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: #140f0c;
       color: #f7efe8;
+      padding: 16px;
       display: flex;
       justify-content: center;
-      padding: 20px;
     }
+    .app { width: 100%; max-width: 460px; }
     .card {
-      width: 100%;
-      max-width: 420px;
       background: #221914;
       border: 1px solid #4a3527;
       border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 12px 30px rgba(0,0,0,.45);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .brand img {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid #e6b88a;
-    }
-    h1 { margin: 0 0 4px; font-size: 24px; color: #e6b88a; }
-    p { margin: 0 0 16px; color: #cbb9a8; font-size: 14px; }
-    input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid #5a4232;
-      background: #16100d;
-      color: #fff;
-      font-size: 16px;
+      padding: 18px;
       margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.4);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 50px; height: 50px; border-radius: 50%;
+      object-fit: cover; border: 1px solid #e6b88a;
+    }
+    h1 { margin: 0; font-size: 20px; color: #e6b88a; }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #e6b88a; }
+    .muted { color: #cbb9a8; font-size: 13px; }
+    input, select {
+      width: 100%; box-sizing: border-box; padding: 12px;
+      border-radius: 12px; border: 1px solid #5a4232;
+      background: #16100d; color: #fff; font-size: 15px; margin-bottom: 10px;
     }
     button {
-      width: 100%;
-      padding: 13px;
-      border: 0;
-      border-radius: 12px;
-      background: #c88a4b;
-      color: #140f0c;
-      font-weight: 700;
-      font-size: 16px;
-      cursor: pointer;
-      margin-bottom: 10px;
+      width: 100%; padding: 12px; border: 0; border-radius: 12px;
+      background: #c88a4b; color: #140f0c; font-weight: 700;
+      font-size: 15px; cursor: pointer;
     }
-    button.secondary {
-      background: #33251d;
-      color: #f7efe8;
-      border: 1px solid #5a4232;
+    button.sec {
+      background: #33251d; color: #f7efe8; border: 1px solid #5a4232;
     }
-    .cups {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 16px 0;
+    .user-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #17110e; border: 1px solid #4a3527;
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
     }
+    .code {
+      background: #2f2118; color: #e6b88a; border: 1px solid #c88a4b;
+      padding: 4px 10px; border-radius: 999px; font-weight: 700; font-family: monospace;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab {
+      background: #1b1410; color: #cbb9a8; border: 1px solid #4a3527;
+      padding: 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    }
+    .tab.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #17110e; border: 1px solid #3c2b21; border-radius: 14px;
+      padding: 12px; margin-bottom: 8px;
+    }
+    .item small { display: block; color: #cbb9a8; margin-top: 3px; }
+    .price { color: #e6b88a; font-weight: 700; white-space: nowrap; }
+    .mini-btn { width: auto; padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+    .cups { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 14px; }
     .cup {
-      background: #17110e;
-      border: 1px solid #4a3527;
-      border-radius: 14px;
-      padding: 14px 8px;
-      text-align: center;
-      font-size: 24px;
-      opacity: .45;
+      background: #17110e; border: 1px solid #4a3527; border-radius: 10px;
+      padding: 8px 4px; text-align: center; font-size: 16px; opacity: .45;
     }
-    .cup.done {
-      opacity: 1;
-      border-color: #e6b88a;
-      background: #2f2118;
+    .cup.done { opacity: 1; border-color: #e6b88a; background: #2f2118; }
+    .log-item {
+      background: #17110e; border-right: 3px solid #c88a4b;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 13px;
     }
-    .status {
-      font-size: 13px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #17110e;
-      border: 1px solid #3c2b21;
-      margin-top: 10px;
-      line-height: 1.6;
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; background: #2f2118; color: #e6b88a; margin-top: 4px;
     }
-    .reward {
-      background: #2b4a2f;
-      border: 1px solid #58a662;
-      color: #e8ffea;
-      padding: 12px;
-      border-radius: 12px;
-      text-align: center;
-      font-weight: 700;
-      margin-top: 12px;
-      display: none;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
+    .modal-backdrop.open { display: flex; }
+    .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="brand">
-      <img src="./1797870729443.jpg" alt="شعار قهوة شموخ" />
-      <div>
-        <h1>قهوة شموخ ☕</h1>
-        <p style="margin:0;">بطاقة الولاء الرقمية — كل 6 زيارات بطل قهوة مجاني</p>
+  <div class="app">
+    <div class="card">
+      <div class="brand">
+        <img src="./1797870729443.jpg" alt="شعار قهوة شموخ" />
+        <div>
+          <h1>قهوة شموخ ☕</h1>
+          <div class="muted">منيو، طلبات سفري/دلفري، وبطاقة الولاء</div>
+        </div>
       </div>
     </div>
 
-    <div id="registerBox">
-      <input id="nameInput" type="text" maxlength="15" placeholder="اكتب اسمك الأول فقط (مثال: أحمد أو سارة)" />
-      <button onclick="saveProfile()">دخول إلى بطاقتي</button>
+    <div class="card" id="entryBox">
+      <div class="muted" style="margin-bottom:8px;">اكتب اسمك حتى يتولد لك يوزر خاص بالكاشير (مثلاً: 557m)</div>
+      <input id="nameInput" type="text" maxlength="20" placeholder="اسمك الأول..." />
+      <button onclick="createUser()">دخول وإنشاء اليوزر</button>
     </div>
 
-    <div id="loyaltyBox" class="hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>هلا <strong id="userName"></strong> 👋</div>
-        <div id="visitsCounter">0 / 6</div>
+    <div class="hidden" id="mainBox">
+      <div class="user-bar">
+        <div>هلا <strong id="uName"></strong></div>
+        <div>اليوزر: <span class="code" id="uCode"></span></div>
       </div>
 
-      <div class="cups" id="cupsGrid"></div>
-
-      <div id="rewardBanner" class="reward">
-        🎁 ألف مبروك! كملت 6 زيارات — بطل قهوة مجاني ينتظرك
-        <button style="margin-top:10px;background:#fff;color:#142817;" onclick="claimReward()">استلام الهدية</button>
+      <div class="tabs">
+        <button class="tab active" id="tabDrinks" onclick="switchTab('drinks')">☕ المشروبات</button>
+        <button class="tab" id="tabSweets" onclick="switchTab('sweets')">🍰 الحلويات</button>
+        <button class="tab" id="tabVisits" onclick="switchTab('visits')">📋 زياراتي</button>
       </div>
 
-      <button onclick="checkInVisit()">تسجيل زيارة (التحقق من موقع المحل)</button>
-      <button class="secondary" onclick="enableNotifications()">تفعيل الإشعارات بشعار قهوة شموخ</button>
+      <div class="card" id="secDrinks"></div>
+      <div class="card hidden" id="secSweets"></div>
+      <div class="card hidden" id="secVisits"></div>
+    </div>
+  </div>
 
-      <div class="status" id="statusBox">جاهز للاستخدام.</div>
+  <!-- نافذة تثبيت بيانات الطلب (الاسم + الرقم + العنوان) -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="card" style="width:100%;max-width:420px;margin:0;">
+      <h2>تثبيت بيانات الطلب</h2>
+      <div class="muted" id="modalItemSummary" style="margin-bottom:10px;"></div>
+
+      <label class="muted">الاسم</label>
+      <input id="ordName" type="text" placeholder="الاسم الكامل أو الأول" />
+
+      <label class="muted">رقم الهاتف</label>
+      <input id="ordPhone" type="tel" inputmode="tel" placeholder="07XXXXXXXXX" />
+
+      <label class="muted">نوع الطلب</label>
+      <select id="ordType" onchange="toggleAddressReq()">
+        <option value="سفري">سفري (استلام من القهوة)</option>
+        <option value="دلفري">دلفري (توصيل للعنوان)</option>
+      </select>
+
+      <label class="muted" id="ordAddrLabel">العنوان / ملاحظة الاستلام</label>
+      <input id="ordAddress" type="text" placeholder="المنطقة، الشارع، أقرب نقطة دالة" />
+
+      <div class="row-btns">
+        <button onclick="submitOrder()">إرسال الطلب للإدارة</button>
+        <button class="sec" onclick="closeOrderModal()">إلغاء</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // بدّل هذه الإحداثيات بإحداثيات موقع قهوة شموخ الفعلي
-    const SHOP_LAT = 36.3400;
-    const SHOP_LNG = 43.1300;
-    const MAX_DISTANCE_METERS = 30;
+    const KEY = 'shumookh_v3';
+    const DRINKS = [
+      { name: 'إسبريسو شموخ', price: 3000 },
+      { name: 'لاتيه حار / مثلج', price: 4500 },
+      { name: 'كابتشينو', price: 4000 },
+      { name: 'بطل قهوة شموخ', price: 7000 }
+    ];
+    const SWEETS = [
+      { name: 'تشيز كيك لوتس', price: 5000 },
+      { name: 'براونيز شوكولاتة', price: 4000 },
+      { name: 'تراميسو', price: 5500 }
+    ];
 
-    const STORAGE_KEY = 'shumookh_card_v1';
+    let pendingItem = null;
+
+    function fmtIQD(n) {
+      return Number(n || 0).toLocaleString('en-US') + ' د.ع';
+    }
+
+    function genCode(name) {
+      const num = Math.floor(100 + Math.random() * 900);
+      const letter = (name.trim().match(/[a-zA-Z\u0621-\u064A]/) || ['m'])[0].toLowerCase();
+      return `${num}${letter}`;
+    }
 
     function getState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-      return {
-        id: 'sh_' + crypto.randomUUID(),
-        name: '',
-        visits: 0,
-        lastVisitAt: null
+      const raw = localStorage.getItem(KEY);
+      return raw
+        ? JSON.parse(raw)
+        : { name: '', code: '', phone: '', address: '', visits: 0, history: [], orders: [] };
+    }
+
+    function saveState(s) {
+      localStorage.setItem(KEY, JSON.stringify(s));
+    }
+
+    function createUser() {
+      const name = document.getElementById('nameInput').value.trim();
+      if (!name) return alert('اكتب اسمك أولاً');
+      const s = getState();
+      s.name = name;
+      if (!s.code) s.code = genCode(name);
+      saveState(s);
+      render();
+    }
+
+    function switchTab(tab) {
+      ['drinks', 'sweets', 'visits'].forEach(t => {
+        document.getElementById('sec' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+    }
+
+    function openOrderModal(name, price) {
+      const s = getState();
+      pendingItem = { name, price };
+      document.getElementById('modalItemSummary').textContent = `المادة: ${name} — السعر الأولي: ${fmtIQD(price)}`;
+      document.getElementById('ordName').value = s.name || '';
+      document.getElementById('ordPhone').value = s.phone || '';
+      document.getElementById('ordAddress').value = s.address || '';
+      toggleAddressReq();
+      document.getElementById('orderModal').classList.add('open');
+    }
+
+    function closeOrderModal() {
+      pendingItem = null;
+      document.getElementById('orderModal').classList.remove('open');
+    }
+
+    function toggleAddressReq() {
+      const type = document.getElementById('ordType').value;
+      const lbl = document.getElementById('ordAddrLabel');
+      lbl.textContent = type === 'دلفري'
+        ? 'العنوان الكامل للتوصيل (مطلوب)'
+        : 'ملاحظة الاستلام السفري (اختياري)';
+    }
+
+    function submitOrder() {
+      if (!pendingItem) return;
+      const name = document.getElementById('ordName').value.trim();
+      const phone = document.getElementById('ordPhone').value.trim();
+      const type = document.getElementById('ordType').value;
+      const address = document.getElementById('ordAddress').value.trim();
+
+      if (!name) return alert('يرجى تثبيت الاسم');
+      if (!phone) return alert('يرجى تثبيت رقم الهاتف');
+      if (type === 'دلفري' && !address) return alert('يرجى كتابة العنوان لطلب الدلفري');
+
+      const s = getState();
+      s.name = name;
+      s.phone = phone;
+      s.address = address;
+
+      const dateStr = new Date().toLocaleDateString('ar-IQ');
+      const order = {
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        userCode: s.code,
+        name,
+        phone,
+        type,
+        address: address || 'استلام من المحل',
+        item: pendingItem.name,
+        itemPrice: pendingItem.price,
+        deliveryFee: 0,
+        totalPrice: pendingItem.price,
+        status: 'بانتظار تسعير الإدارة',
+        date: dateStr
       };
+
+      s.orders.unshift(order);
+      s.history.unshift({
+        item: pendingItem.name,
+        price: fmtIQD(pendingItem.price),
+        type,
+        date: dateStr
+      });
+      if (s.visits < 6) s.visits += 1;
+
+      saveState(s);
+      closeOrderModal();
+      render();
+      switchTab('visits');
+      alert(`تم إرسال طلبك (${order.id}) إلى إدارة قهوة شموخ لتحديد الكلفة والتجهيز.`);
     }
 
-    function setState(state) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function distanceMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = d => d * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat/2)**2 +
-                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    function renderMenu(targetId, list) {
+      const el = document.getElementById(targetId);
+      el.innerHTML = list.map(i => `
+        <div class="item">
+          <div>
+            <strong>${i.name}</strong>
+            <small class="price">${fmtIQD(i.price)}</small>
+          </div>
+          <button class="mini-btn" onclick="openOrderModal('${i.name.replace(/'/g, '')}', ${i.price})">طلب</button>
+        </div>
+      `).join('');
     }
 
     function render() {
       const s = getState();
       if (!s.name) {
-        document.getElementById('registerBox').classList.remove('hidden');
-        document.getElementById('loyaltyBox').classList.add('hidden');
+        document.getElementById('entryBox').classList.remove('hidden');
+        document.getElementById('mainBox').classList.add('hidden');
         return;
       }
-      document.getElementById('registerBox').classList.add('hidden');
-      document.getElementById('loyaltyBox').classList.remove('hidden');
-      document.getElementById('userName').textContent = s.name;
-      document.getElementById('visitsCounter').textContent = `${s.visits} / 6`;
+      document.getElementById('entryBox').classList.add('hidden');
+      document.getElementById('mainBox').classList.remove('hidden');
+      document.getElementById('uName').textContent = s.name;
+      document.getElementById('uCode').textContent = s.code;
 
-      const grid = document.getElementById('cupsGrid');
-      grid.innerHTML = '';
-      for (let i = 1; i <= 6; i++) {
-        const div = document.createElement('div');
-        div.className = 'cup' + (i <= s.visits ? ' done' : '');
-        div.textContent = i <= s.visits ? '☕' : i;
-        grid.appendChild(div);
-      }
-      document.getElementById('rewardBanner').style.display = s.visits >= 6 ? 'block' : 'none';
+      renderMenu('secDrinks', DRINKS);
+      renderMenu('secSweets', SWEETS);
+
+      const cups = Array.from({ length: 6 }, (_, i) =>
+        `<div class="cup ${i < s.visits ? 'done' : ''}">${i < s.visits ? '☕' : i + 1}</div>`
+      ).join('');
+
+      const ordersHtml = s.orders.length
+        ? s.orders.map(o => `
+            <div class="log-item">
+              <div style="display:flex;justify-content:space-between;">
+                <strong>${o.item} (${o.type})</strong>
+                <span class="price">${fmtIQD(o.totalPrice)}</span>
+              </div>
+              <div class="muted">الرقم: ${o.phone} • العنوان: ${o.address}</div>
+              <span class="tag">${o.status} • ${o.date}</span>
+            </div>
+          `).join('')
+        : '<div class="muted">لا توجد طلبات سفري أو دلفري حالياً.</div>';
+
+      const logs = s.history.length
+        ? s.history.map(h => `
+            <div class="log-item">
+              <strong>${h.item}</strong> — <span class="price">${h.price}</span>
+              <div class="muted">${h.type} • ${h.date}</div>
+            </div>
+          `).join('')
+        : '<div class="muted">بعدك ما مسجل زيارات.</div>';
+
+      document.getElementById('secVisits').innerHTML = `
+        <div style="display:flex;justify-content:space-between;">
+          <strong>عدد الزيارات: ${s.visits} / 6</strong>
+          <span class="muted">${s.visits >= 6 ? '🎁 مستحق بطل قهوة!' : 'متبقي ' + (6 - s.visits)}</span>
+        </div>
+        <div class="cups">${cups}</div>
+
+        <h2>الطلبات (سفري / دلفري)</h2>
+        ${ordersHtml}
+
+        <h2 style="margin-top:14px;">سجل الزيارات</h2>
+        ${logs}
+      `;
     }
 
-    function saveProfile() {
-      const val = document.getElementById('nameInput').value.trim();
-      if (!val) return alert('اكتب اسمك الأول أولاً');
-      const s = getState();
-      s.name = val;
-      setState(s);
-      render();
-    }
-
-    function checkInVisit() {
-      const status = document.getElementById('statusBox');
-      if (!navigator.geolocation) {
-        status.textContent = 'المتصفح لا يدعم تحديد الموقع.';
-        return;
-      }
-      status.textContent = 'جاري التحقق من وجودك داخل قهوة شموخ...';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const dist = distanceMeters(pos.coords.latitude, pos.coords.longitude, SHOP_LAT, SHOP_LNG);
-          if (dist > MAX_DISTANCE_METERS) {
-            status.textContent = `لازم تكون داخل موقع قهوة شموخ (المسافة الحالية: ${Math.round(dist)} متر).`;
-            return;
-          }
-          const s = getState();
-          if (s.visits < 6) s.visits += 1;
-          s.lastVisitAt = new Date().toISOString();
-          setState(s);
-          render();
-          status.textContent = `عاشت إيدك يا ${s.name}! تم تسجيل الزيارة (المسافة: ${Math.round(dist)}م).`;
-        },
-        () => {
-          status.textContent = 'يرجى السماح بالوصول إلى الموقع لتسجيل الزيارة.';
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    }
-
-    function claimReward() {
-      const s = getState();
-      s.visits = 0;
-      setState(s);
-      render();
-      document.getElementById('statusBox').textContent = `تم استلام بطل القهوة المجاني لـ ${s.name}، بدأنا عداد جديد!`;
-    }
-
-    async function enableNotifications() {
-      const status = document.getElementById('statusBox');
-      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-        status.textContent = 'هذا المتصفح لا يدعم إشعارات الويب.';
-        return;
-      }
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') {
-        status.textContent = 'لم يتم تفعيل الإشعارات.';
-        return;
-      }
-      const reg = await navigator.serviceWorker.register('./sw.js');
-      const s = getState();
-      await reg.showNotification('قهوة شموخ ☕', {
-        body: `هلا ${s.name}، تم تفعيل الإشعارات بنجاح!`,
-        icon: './1797870729443.jpg',
-        badge: './1797870729443.jpg'
-      });
-      status.textContent = 'تم تفعيل الإشعارات بشعار قهوة شموخ.';
-    }
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
     render();
   </script>
 </body>
