@@ -2,20 +2,20 @@
   "name": "قهوة شموخ",
   "short_name": "قهوة شموخ",
   "description": "بطاقة الولاء الرقمية لقهوة شموخ - 6 زيارات وبطل قهوة مجاني",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#1a130f",
   "theme_color": "#6f4e37",
   "icons": [
     {
-      "src": "/logo-shumookh.png",
+      "src": "./1797870729443.jpg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/jpeg"
     },
     {
-      "src": "/logo-shumookh.png",
+      "src": "./1797870729443.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
