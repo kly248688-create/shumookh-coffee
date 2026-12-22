@@ -46,8 +46,8 @@
     .badge.done { background: #23472d; color: #d8ffe4; }
     .item img, .item video { max-width: 100%; max-height: 190px; border-radius: 10px; margin-top: 8px; }
     input, select {
-      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #5a4232; background: #16100d; color: #fff; margin-bottom: 10px;
+      width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid #5a4232; background: #16100d; color: #fff; margin-bottom: 10px; font-size: 14px;
     }
     .cart-bar {
       position: fixed; left: 0; right: 0; bottom: 0;
@@ -73,42 +73,58 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="card">
-      <div class="brand">
-        <img src="./1797870729443.jpg" alt="قهوة شموخ" />
+    <!-- واجهة تسجيل الدخول لكل زبون جديد -->
+    <div class="card" id="welcomeCard" style="margin-top:24px;">
+      <div class="brand" style="justify-content:center;flex-direction:column;text-align:center;">
+        <img src="./1797870729443.jpg" alt="قهوة شموخ" style="width:74px;height:74px;" />
         <div>
-          <h1>قهوة شموخ</h1>
-          <div class="muted">يوزرك: <strong id="userCodeBadge">557m</strong></div>
+          <h1>أهلاً بك في قهوة شموخ</h1>
+          <div class="muted" style="margin-top:4px;">اكتب اسمك حتى نسوّي لك كود خاص بتلفونك وتكدر تطلب</div>
         </div>
       </div>
-      <div class="row">
-        <input id="custNameInput" type="text" style="flex:1;margin:0;" placeholder="اكتب اسمك لتوليد اليوزر" />
-        <button class="sec" onclick="saveProfile()">حفظ</button>
+      <label class="muted" style="display:block;margin-bottom:6px;">اسمك</label>
+      <input id="welcomeNameInput" type="text" placeholder="اكتب اسمك هنا..." />
+      <button style="width:100%;" onclick="registerCustomer()">دخول للمنيو</button>
+    </div>
+
+    <!-- واجهة التطبيق الرئيسية (تظهر بعد تسجيل الاسم) -->
+    <div class="hidden" id="appView">
+      <div class="card">
+        <div class="row">
+          <div class="brand" style="margin:0;">
+            <img src="./1797870729443.jpg" alt="قهوة شموخ" />
+            <div>
+              <h1>قهوة شموخ</h1>
+              <div class="muted">مرحباً <strong id="userNameBadge"></strong> • كودك: <strong id="userCodeBadge"></strong></div>
+            </div>
+          </div>
+          <button class="sec" style="padding:7px 11px;font-size:12px;" onclick="switchCustomer()">تغيير الحساب</button>
+        </div>
       </div>
-    </div>
 
-    <div class="tabs">
-      <button class="tab active" id="tDrinks" onclick="switchTab('drinks')">☕ المشروبات</button>
-      <button class="tab" id="tSweets" onclick="switchTab('sweets')">🍰 الحلويات</button>
-      <button class="tab" id="tOrders" onclick="switchTab('orders')">📦 طلباتي</button>
-    </div>
-
-    <div class="card" id="pDrinks">
-      <h2>المشروبات</h2>
-      <div id="drinksBox"></div>
-    </div>
-
-    <div class="card hidden" id="pSweets">
-      <h2>الحلويات</h2>
-      <div id="sweetsBox"></div>
-    </div>
-
-    <div class="card hidden" id="pOrders">
-      <div class="row" style="margin-bottom:10px;">
-        <h2 style="margin:0;">متابعة طلباتي</h2>
-        <button class="sec" onclick="renderOrders()">🔄 تحديث</button>
+      <div class="tabs">
+        <button class="tab active" id="tDrinks" onclick="switchTab('drinks')">☕ المشروبات</button>
+        <button class="tab" id="tSweets" onclick="switchTab('sweets')">🍰 الحلويات</button>
+        <button class="tab" id="tOrders" onclick="switchTab('orders')">📦 طلباتي</button>
       </div>
-      <div id="ordersBox"></div>
+
+      <div class="card" id="pDrinks">
+        <h2>المشروبات</h2>
+        <div id="drinksBox"></div>
+      </div>
+
+      <div class="card hidden" id="pSweets">
+        <h2>الحلويات</h2>
+        <div id="sweetsBox"></div>
+      </div>
+
+      <div class="card hidden" id="pOrders">
+        <div class="row" style="margin-bottom:10px;">
+          <h2 style="margin:0;">متابعة طلباتي</h2>
+          <button class="sec" onclick="renderOrders()">🔄 تحديث</button>
+        </div>
+        <div id="ordersBox"></div>
+      </div>
     </div>
   </div>
 
@@ -157,12 +173,10 @@
   </div>
 
   <script>
-    const PROFILE_KEY = 'shumookh_customer_profile_v1';
+    const PROFILE_KEY = 'shumookh_customer_profile_v2';
     const SHARED_ORDERS_KEY = 'shumookh_shared_orders_v1';
     const SHARED_MENU_KEY = 'shumookh_shared_menu_v1';
     const bus = ('BroadcastChannel' in window) ? new BroadcastChannel('shumookh_bus_v1') : null;
-
-    // السلة: المفتاح هو "category:index" والقيمة هي العدد
     const cart = {};
 
     function seedMenu() {
@@ -173,11 +187,19 @@
     }
 
     function getProfile() {
-      try { return { name: 'محمود', code: '557m', phone: '', address: '', ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') }; }
-      catch { return { name: 'محمود', code: '557m', phone: '', address: '' }; }
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        return (p && p.name && p.code) ? p : null;
+      } catch {
+        return null;
+      }
     }
 
-    function saveProfileData(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+    function saveProfileData(p) {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+    }
 
     function getMenu() {
       try { return { ...seedMenu(), ...JSON.parse(localStorage.getItem(SHARED_MENU_KEY) || '{}') }; }
@@ -199,24 +221,45 @@
     function makeCode(name) {
       const clean = (name || '').trim().toLowerCase().replace(/\s+/g, '');
       const num = Math.floor(100 + Math.random() * 899);
-      return `${num}${(clean[0] || 'm')}`;
+      const ch = clean[0] || 'c';
+      return `${num}${ch}`;
     }
 
-    function saveProfile() {
-      const p = getProfile();
-      const name = document.getElementById('custNameInput').value.trim();
-      if (!name) return;
-      if (name !== p.name) p.code = makeCode(name);
-      p.name = name;
+    function registerCustomer() {
+      const name = document.getElementById('welcomeNameInput').value.trim();
+      if (!name) return alert('الرجاء كتابة اسمك أولاً.');
+      const p = {
+        name,
+        code: makeCode(name),
+        phone: '',
+        address: ''
+      };
       saveProfileData(p);
-      renderProfile();
-      renderOrders();
+      showAppView();
     }
 
-    function renderProfile() {
+    function switchCustomer() {
+      localStorage.removeItem(PROFILE_KEY);
+      clearCart();
+      document.getElementById('welcomeNameInput').value = '';
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('welcomeCard').classList.remove('hidden');
+    }
+
+    function showAppView() {
       const p = getProfile();
-      document.getElementById('custNameInput').value = p.name || '';
-      document.getElementById('userCodeBadge').textContent = p.code || '557m';
+      if (!p) {
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('welcomeCard').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('welcomeCard').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('userNameBadge').textContent = p.name;
+      document.getElementById('userCodeBadge').textContent = p.code;
+      renderMenu();
+      renderOrders();
+      renderCartBar();
     }
 
     function switchTab(t) {
@@ -262,7 +305,7 @@
     function renderCartBar() {
       const items = getCartItems();
       const bar = document.getElementById('cartBar');
-      if (!items.length) {
+      if (!items.length || !getProfile()) {
         bar.classList.remove('show');
         return;
       }
@@ -276,8 +319,8 @@
 
     function openCheckoutModal() {
       const items = getCartItems();
-      if (!items.length) return;
       const p = getProfile();
+      if (!items.length || !p) return;
       const totalPrice = items.reduce((s, x) => s + x.price * x.qty, 0);
 
       document.getElementById('checkoutItemsList').innerHTML =
@@ -303,9 +346,9 @@
 
     function submitCartOrder() {
       const items = getCartItems();
-      if (!items.length) return;
-
       const p = getProfile();
+      if (!items.length || !p) return;
+
       const name = document.getElementById('ordName').value.trim();
       const phone = document.getElementById('ordPhone').value.trim();
       const type = document.getElementById('ordType').value;
@@ -345,8 +388,7 @@
 
       clearCart();
       closeCheckoutModal();
-      renderProfile();
-      renderOrders();
+      showAppView();
       switchTab('orders');
     }
 
@@ -378,6 +420,7 @@
 
     function renderOrders() {
       const p = getProfile();
+      if (!p) return;
       const orders = getOrders().filter(o => o.code === p.code);
       if (!orders.length) return (document.getElementById('ordersBox').innerHTML = '<div class="muted">لا توجد طلبات بعد.</div>');
       document.getElementById('ordersBox').innerHTML = orders.map(o => {
@@ -414,10 +457,7 @@
       }
     });
 
-    renderProfile();
-    renderMenu();
-    renderOrders();
-    renderCartBar();
+    showAppView();
   </script>
 </body>
 </html>
