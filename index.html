@@ -10,7 +10,7 @@
   <style>
     body {
       margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      background: #140f0c; color: #f7efe8; padding: 16px;
+      background: #140f0c; color: #f7efe8; padding: 16px 16px 96px;
       display: flex; justify-content: center;
     }
     .wrap { width: 100%; max-width: 680px; }
@@ -32,6 +32,11 @@
       background: #c88a4b; color: #140f0c; font-weight: 700; cursor: pointer;
     }
     button.sec { background: #33251d; color: #f7efe8; border: 1px solid #5a4232; }
+    .qty-btn {
+      width: 34px; height: 34px; padding: 0; font-size: 18px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 700; color: #e6b88a; }
     .tab { background: #1b1410; color: #cbb9a8; border: 1px solid #4a3527; }
     .tab.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
     .item { background: #17110e; border: 1px solid #3c2b21; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
@@ -44,11 +49,25 @@
       width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
       border: 1px solid #5a4232; background: #16100d; color: #fff; margin-bottom: 10px;
     }
+    .cart-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: #1d140f; border-top: 1px solid #6f4e37;
+      padding: 12px 16px; display: none; justify-content: center; z-index: 40;
+    }
+    .cart-bar.show { display: flex; }
+    .cart-inner {
+      width: 100%; max-width: 680px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,.72);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
+    .cart-summary {
+      background: #17110e; border: 1px solid #3c2b21; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 13px;
+    }
     .hidden { display: none; }
   </style>
 </head>
@@ -93,26 +112,46 @@
     </div>
   </div>
 
+  <!-- شريط السلة السفلي -->
+  <div class="cart-bar" id="cartBar">
+    <div class="cart-inner">
+      <div>
+        <div><strong id="cartCountText">0 قطعة</strong> — <span class="badge" id="cartTotalText">0 د.ع</span></div>
+        <div class="muted" id="cartPreviewText"></div>
+      </div>
+      <div class="row">
+        <button class="sec" onclick="clearCart()">تفريغ</button>
+        <button onclick="openCheckoutModal()">إرسال الطلب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إدخال الاسم والرقم والعنوان وتأكيد السلة -->
   <div class="modal-backdrop" id="orderModal">
-    <div class="card" style="width:100%;max-width:400px;margin:0;">
-      <h2>تأكيد الطلب</h2>
-      <div class="muted" id="orderItemSummary" style="margin-bottom:10px;"></div>
+    <div class="card" style="width:100%;max-width:420px;margin:0;max-height:90vh;overflow:auto;">
+      <h2>إكمال الطلب</h2>
+      <div class="cart-summary" id="checkoutItemsList"></div>
+
       <label class="muted">الاسم</label>
-      <input id="ordName" type="text" />
+      <input id="ordName" type="text" placeholder="اكتب اسمك" />
+
       <label class="muted">رقم الهاتف</label>
       <input id="ordPhone" type="tel" placeholder="077..." />
+
       <label class="muted">نوع الطلب</label>
       <select id="ordType" onchange="toggleAddr()">
         <option value="سفري">سفري</option>
         <option value="دلفري">دلفري</option>
       </select>
+
       <div id="addrWrap" class="hidden">
         <label class="muted">العنوان</label>
         <input id="ordAddr" type="text" placeholder="المنطقة / أقرب نقطة دالة" />
       </div>
+
       <div class="row">
-        <button onclick="submitOrder()">إرسال الطلب</button>
-        <button class="sec" onclick="closeOrderModal()">إلغاء</button>
+        <button onclick="submitCartOrder()">تأكيد وإرسال الطلب</button>
+        <button class="sec" onclick="closeCheckoutModal()">إلغاء</button>
       </div>
     </div>
   </div>
@@ -122,7 +161,9 @@
     const SHARED_ORDERS_KEY = 'shumookh_shared_orders_v1';
     const SHARED_MENU_KEY = 'shumookh_shared_menu_v1';
     const bus = ('BroadcastChannel' in window) ? new BroadcastChannel('shumookh_bus_v1') : null;
-    let pendingItem = null;
+
+    // السلة: المفتاح هو "category:index" والقيمة هي العدد
+    const cart = {};
 
     function seedMenu() {
       return {
@@ -185,44 +226,125 @@
       });
     }
 
-    function openOrderModal(kind, idx) {
+    function changeQty(kind, idx, delta) {
+      const key = `${kind}:${idx}`;
+      const next = (cart[key] || 0) + delta;
+      if (next <= 0) delete cart[key];
+      else cart[key] = next;
+      renderMenu();
+      renderCartBar();
+    }
+
+    function clearCart() {
+      Object.keys(cart).forEach(k => delete cart[k]);
+      renderMenu();
+      renderCartBar();
+    }
+
+    function getCartItems() {
+      const menu = getMenu();
+      const items = [];
+      Object.entries(cart).forEach(([key, qty]) => {
+        if (qty <= 0) return;
+        const [kind, idxStr] = key.split(':');
+        const prod = (menu[kind] || [])[Number(idxStr)];
+        if (!prod) return;
+        items.push({
+          kind,
+          name: prod.name,
+          price: Number(prod.price) || 0,
+          qty: Number(qty) || 0
+        });
+      });
+      return items;
+    }
+
+    function renderCartBar() {
+      const items = getCartItems();
+      const bar = document.getElementById('cartBar');
+      if (!items.length) {
+        bar.classList.remove('show');
+        return;
+      }
+      const totalQty = items.reduce((s, x) => s + x.qty, 0);
+      const totalPrice = items.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById('cartCountText').textContent = `${totalQty} قطعة`;
+      document.getElementById('cartTotalText').textContent = `${totalPrice.toLocaleString()} د.ع`;
+      document.getElementById('cartPreviewText').textContent = items.map(x => `${x.name} ×${x.qty}`).join('، ');
+      bar.classList.add('show');
+    }
+
+    function openCheckoutModal() {
+      const items = getCartItems();
+      if (!items.length) return;
       const p = getProfile();
-      pendingItem = getMenu()[kind][idx];
-      if (!pendingItem) return;
-      document.getElementById('orderItemSummary').textContent = `${pendingItem.name} — ${Number(pendingItem.price).toLocaleString()} د.ع`;
+      const totalPrice = items.reduce((s, x) => s + x.price * x.qty, 0);
+
+      document.getElementById('checkoutItemsList').innerHTML =
+        items.map(x => `<div class="row" style="margin-bottom:4px;"><span>${x.name} × ${x.qty}</span><strong>${(x.price * x.qty).toLocaleString()} د.ع</strong></div>`).join('') +
+        `<hr style="border:0;border-top:1px solid #3c2b21;margin:8px 0;"/>` +
+        `<div class="row"><strong>المجموع</strong><strong style="color:#e6b88a;">${totalPrice.toLocaleString()} د.ع</strong></div>`;
+
       document.getElementById('ordName').value = p.name || '';
       document.getElementById('ordPhone').value = p.phone || '';
+      document.getElementById('ordType').value = p.address ? 'دلفري' : 'سفري';
       document.getElementById('ordAddr').value = p.address || '';
+      toggleAddr();
       document.getElementById('orderModal').classList.add('open');
     }
 
-    function closeOrderModal() { document.getElementById('orderModal').classList.remove('open'); }
+    function closeCheckoutModal() {
+      document.getElementById('orderModal').classList.remove('open');
+    }
+
     function toggleAddr() {
       document.getElementById('addrWrap').classList.toggle('hidden', document.getElementById('ordType').value !== 'دلفري');
     }
 
-    function submitOrder() {
+    function submitCartOrder() {
+      const items = getCartItems();
+      if (!items.length) return;
+
       const p = getProfile();
-      const name = document.getElementById('ordName').value.trim() || p.name || 'زبون';
+      const name = document.getElementById('ordName').value.trim();
       const phone = document.getElementById('ordPhone').value.trim();
       const type = document.getElementById('ordType').value;
-      const address = type === 'دلفري' ? (document.getElementById('ordAddr').value.trim() || 'دلفري') : 'استلام من المحل';
-      if (!phone) return alert('اكتب رقم الهاتف.');
+      const address = type === 'دلفري' ? document.getElementById('ordAddr').value.trim() : 'استلام من المحل';
 
-      p.name = name; p.phone = phone; p.address = address;
+      if (!name) return alert('اكتب اسمك.');
+      if (!phone) return alert('اكتب رقم الهاتف.');
+      if (type === 'دلفري' && !address) return alert('اكتب العنوان للتوصيل.');
+
+      p.name = name;
+      p.phone = phone;
+      p.address = type === 'دلفري' ? address : '';
       saveProfileData(p);
+
+      const summaryText = items.map(x => `${x.name} (×${x.qty})`).join(' + ');
+      const itemPrice = items.reduce((s, x) => s + x.price * x.qty, 0);
 
       const order = {
         id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
-        code: p.code, name, phone, type, address,
-        item: pendingItem.name, itemPrice: Number(pendingItem.price) || 0,
-        deliveryFee: 0, status: 'بانتظار رد الإدارة', note: '', updatedAt: Date.now()
+        code: p.code,
+        name,
+        phone,
+        type,
+        address,
+        item: summaryText,
+        items,
+        itemPrice,
+        deliveryFee: 0,
+        status: 'بانتظار رد الإدارة',
+        note: '',
+        updatedAt: Date.now()
       };
 
       const orders = getOrders();
       orders.unshift(order);
       saveOrders(orders);
-      closeOrderModal();
+
+      clearCart();
+      closeCheckoutModal();
       renderProfile();
       renderOrders();
       switchTab('orders');
@@ -233,6 +355,7 @@
       ['drinks', 'sweets'].forEach(kind => {
         const box = document.getElementById(kind === 'drinks' ? 'drinksBox' : 'sweetsBox');
         box.innerHTML = (menu[kind] || []).map((i, idx) => {
+          const qty = cart[`${kind}:${idx}`] || 0;
           const media = !i.mediaData ? '' : (i.mediaType === 'video'
             ? `<video src="${i.mediaData}" controls playsinline></video>`
             : `<img src="${i.mediaData}" alt="${i.name}" />`);
@@ -240,7 +363,11 @@
             <div class="item">
               <div class="row">
                 <strong>${i.name} — <span class="badge">${Number(i.price).toLocaleString()} د.ع</span></strong>
-                <button onclick="openOrderModal('${kind}', ${idx})">طلب</button>
+                <div class="row" style="gap:6px;">
+                  <button type="button" class="qty-btn sec" onclick="changeQty('${kind}', ${idx}, -1)">-</button>
+                  <span class="qty-val">${qty}</span>
+                  <button type="button" class="qty-btn" onclick="changeQty('${kind}', ${idx}, 1)">+</button>
+                </div>
               </div>
               ${media}
             </div>
@@ -263,7 +390,8 @@
               <span class="badge ${cls}">${o.status}</span>
             </div>
             <div class="muted" style="margin-top:6px;">
-              النوع: ${o.type} | التوصيل: ${Number(o.deliveryFee || 0).toLocaleString()} د.ع | المجموع: <strong style="color:#e6b88a;">${total.toLocaleString()} د.ع</strong>
+              الاسم: ${o.name} | الرقم: ${o.phone} | النوع: ${o.type} | العنوان: ${o.address}<br/>
+              التوصيل: ${Number(o.deliveryFee || 0).toLocaleString()} د.ع | المجموع: <strong style="color:#e6b88a;">${total.toLocaleString()} د.ع</strong>
               ${o.note ? `<br/><span style="color:#ffd9d9;">رد الإدارة: ${o.note}</span>` : ''}
             </div>
           </div>
@@ -273,16 +401,23 @@
 
     bus?.addEventListener('message', (ev) => {
       if (ev.data?.type === 'orders_updated') renderOrders();
-      if (ev.data?.type === 'menu_updated') renderMenu();
+      if (ev.data?.type === 'menu_updated') {
+        clearCart();
+        renderMenu();
+      }
     });
     window.addEventListener('storage', (ev) => {
       if (ev.key === SHARED_ORDERS_KEY) renderOrders();
-      if (ev.key === SHARED_MENU_KEY) renderMenu();
+      if (ev.key === SHARED_MENU_KEY) {
+        clearCart();
+        renderMenu();
+      }
     });
 
     renderProfile();
     renderMenu();
     renderOrders();
+    renderCartBar();
   </script>
 </body>
 </html>
