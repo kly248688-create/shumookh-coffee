@@ -174,8 +174,9 @@
         <div id="ordersList"></div>
       </div>
 
+      <!-- المشروبات -->
       <div class="card hidden" id="secDrinks">
-        <h2>إضافة مشروب</h2>
+        <h2 id="drinksFormTitle">إضافة مشروب</h2>
         <div class="grid2">
           <input id="drinkName" type="text" placeholder="اسم المشروب" />
           <input id="drinkPrice" type="number" placeholder="السعر (د.ع)" />
@@ -196,12 +197,16 @@
           <span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>
         </div>
 
-        <button onclick="addMenuItem('drinks')">إضافة للمشروبات</button>
+        <div class="row">
+          <button id="drinksSubmitBtn" onclick="saveMenuItem('drinks')">إضافة للمشروبات</button>
+          <button id="drinksCancelBtn" type="button" class="sec hidden" onclick="cancelEdit('drinks')">إلغاء التعديل</button>
+        </div>
         <div id="drinksList" style="margin-top:12px;"></div>
       </div>
 
+      <!-- الحلويات -->
       <div class="card hidden" id="secSweets">
-        <h2>إضافة حلى</h2>
+        <h2 id="sweetsFormTitle">إضافة حلى</h2>
         <div class="grid2">
           <input id="sweetName" type="text" placeholder="اسم الحلى" />
           <input id="sweetPrice" type="number" placeholder="السعر (د.ع)" />
@@ -222,7 +227,10 @@
           <span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>
         </div>
 
-        <button onclick="addMenuItem('sweets')">إضافة للحلويات</button>
+        <div class="row">
+          <button id="sweetsSubmitBtn" onclick="saveMenuItem('sweets')">إضافة للحلويات</button>
+          <button id="sweetsCancelBtn" type="button" class="sec hidden" onclick="cancelEdit('sweets')">إلغاء التعديل</button>
+        </div>
         <div id="sweetsList" style="margin-top:12px;"></div>
       </div>
 
@@ -252,10 +260,24 @@
     </div>
   </div>
 
+  <!-- نافذة تأكيد حذف منتج -->
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="card" style="width:100%;max-width:360px;margin:0;text-align:center;">
+      <h2>تأكيد الحذف</h2>
+      <p class="muted" id="deleteModalText" style="margin:8px 0 16px;">هل أنت متأكد من حذف هذا المنتج؟</p>
+      <div class="row" style="justify-content:center;">
+        <button class="danger" onclick="confirmDeleteItem()">نعم، احذف</button>
+        <button class="sec" onclick="closeDeleteModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORE_KEY = 'shumookh_admin_v6';
     const CUSTOMER_URL = 'https://kly248688-create.github.io/shumookh-coffee/';
     const draftMedia = { drinks: null, sweets: null };
+    const editingIndex = { drinks: null, sweets: null };
+    let pendingDelete = null;
 
     function normalizeAccount(val) {
       return (val || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -448,6 +470,91 @@
       renderDraftPreview(kind);
     }
 
+    function startEditItem(kind, idx) {
+      const s = getStore();
+      const item = s[kind][idx];
+      if (!item) return;
+      const isDrink = kind === 'drinks';
+
+      editingIndex[kind] = idx;
+      document.getElementById(isDrink ? 'drinkName' : 'sweetName').value = item.name;
+      document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value = item.price;
+      draftMedia[kind] = item.mediaData
+        ? { mediaData: item.mediaData, mediaType: item.mediaType || 'image' }
+        : null;
+      renderDraftPreview(kind);
+
+      document.getElementById(kind + 'FormTitle').textContent = isDrink ? 'تعديل مشروب' : 'تعديل حلى';
+      document.getElementById(kind + 'SubmitBtn').textContent = 'حفظ التعديل';
+      document.getElementById(kind + 'CancelBtn').classList.remove('hidden');
+      setMsg(`جاري تعديل: ${item.name}`);
+    }
+
+    function cancelEdit(kind) {
+      const isDrink = kind === 'drinks';
+      editingIndex[kind] = null;
+      document.getElementById(isDrink ? 'drinkName' : 'sweetName').value = '';
+      document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value = '';
+      clearDraftMedia(kind);
+      document.getElementById(kind + 'FormTitle').textContent = isDrink ? 'إضافة مشروب' : 'إضافة حلى';
+      document.getElementById(kind + 'SubmitBtn').textContent = isDrink ? 'إضافة للمشروبات' : 'إضافة للحلويات';
+      document.getElementById(kind + 'CancelBtn').classList.add('hidden');
+    }
+
+    function saveMenuItem(kind) {
+      const isDrink = kind === 'drinks';
+      const name = document.getElementById(isDrink ? 'drinkName' : 'sweetName').value.trim();
+      const price = Number(document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value) || 0;
+      if (!name || !price) return setMsg('اكتب الاسم والسعر.');
+
+      const media = draftMedia[kind] || { mediaData: '', mediaType: 'image' };
+      const s = getStore();
+      const entry = { name, price, mediaData: media.mediaData, mediaType: media.mediaType };
+
+      if (editingIndex[kind] !== null) {
+        s[kind][editingIndex[kind]] = entry;
+      } else {
+        s[kind].unshift(entry);
+      }
+
+      if (!saveStore(s)) return;
+
+      const wasEditing = editingIndex[kind] !== null;
+      cancelEdit(kind);
+      renderMenu(kind);
+      setMsg(wasEditing ? `تم حفظ التعديل على ${name}.` : `تمت إضافة ${name}.`);
+    }
+
+    function openDeleteModal(kind, idx) {
+      const s = getStore();
+      const item = s[kind][idx];
+      if (!item) return;
+      pendingDelete = { kind, idx };
+      document.getElementById('deleteModalText').textContent = `هل أنت متأكد من حذف «${item.name}»؟`;
+      document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      pendingDelete = null;
+      document.getElementById('deleteModal').classList.remove('open');
+    }
+
+    function confirmDeleteItem() {
+      if (!pendingDelete) return;
+      const { kind, idx } = pendingDelete;
+      const s = getStore();
+      const removed = s[kind][idx];
+      s[kind].splice(idx, 1);
+      saveStore(s);
+
+      if (editingIndex[kind] === idx) cancelEdit(kind);
+      else if (editingIndex[kind] !== null && editingIndex[kind] > idx) editingIndex[kind]--;
+
+      closeDeleteModal();
+      renderMenu(kind);
+      setMsg(`تم حذف «${removed ? removed.name : 'المنتج'}».`);
+    }
+
     function updateOrder(id, status) {
       const s = getStore();
       const o = s.orders.find(x => x.id === id);
@@ -458,24 +565,6 @@
       saveStore(s);
       renderOrders();
       setMsg(`تم تحديث الطلب ${id}: ${status} (المجموع: ${(o.itemPrice + o.deliveryFee).toLocaleString()} د.ع)`);
-    }
-
-    function addMenuItem(kind) {
-      const isDrink = kind === 'drinks';
-      const name = document.getElementById(isDrink ? 'drinkName' : 'sweetName').value.trim();
-      const price = Number(document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value) || 0;
-      if (!name || !price) return setMsg('اكتب الاسم والسعر.');
-
-      const media = draftMedia[kind] || { mediaData: '', mediaType: 'image' };
-      const s = getStore();
-      s[kind].unshift({ name, price, mediaData: media.mediaData, mediaType: media.mediaType });
-      if (!saveStore(s)) return;
-
-      document.getElementById(isDrink ? 'drinkName' : 'sweetName').value = '';
-      document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value = '';
-      clearDraftMedia(kind);
-      renderMenu(kind);
-      setMsg(`تمت إضافة ${name}.`);
     }
 
     function recordVisitByCode() {
@@ -518,7 +607,11 @@
     function renderMenu(kind) {
       const s = getStore();
       const target = document.getElementById(kind === 'drinks' ? 'drinksList' : 'sweetsList');
-      target.innerHTML = s[kind].map(i => {
+      if (!s[kind].length) {
+        target.innerHTML = '<div class="muted">لا توجد عناصر مضافة حالياً.</div>';
+        return;
+      }
+      target.innerHTML = s[kind].map((i, idx) => {
         const mediaHtml = !i.mediaData
           ? '<div class="muted">بدون صورة أو فيديو</div>'
           : (i.mediaType === 'video'
@@ -531,6 +624,10 @@
               <span class="badge">${Number(i.price).toLocaleString()} د.ع</span>
             </div>
             ${mediaHtml}
+            <div class="row" style="margin-top:10px;">
+              <button type="button" class="sec" onclick="startEditItem('${kind}', ${idx})">✏️ تعديل</button>
+              <button type="button" class="danger" onclick="openDeleteModal('${kind}', ${idx})">🗑️ حذف</button>
+            </div>
           </div>
         `;
       }).join('');
