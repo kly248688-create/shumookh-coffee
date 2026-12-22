@@ -9,29 +9,16 @@
   <meta name="theme-color" content="#6f4e37" />
   <style>
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #140f0c;
-      color: #f7efe8;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #140f0c; color: #f7efe8; padding: 16px;
+      display: flex; justify-content: center;
     }
-    .wrap { width: 100%; max-width: 720px; }
+    .wrap { width: 100%; max-width: 740px; }
     .card {
-      background: #221914;
-      border: 1px solid #4a3527;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 12px;
-      box-shadow: 0 10px 26px rgba(0,0,0,.4);
+      background: #221914; border: 1px solid #4a3527; border-radius: 18px;
+      padding: 18px; margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,.4);
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img {
       width: 46px; height: 46px; border-radius: 50%;
@@ -47,31 +34,20 @@
       background: #16100d; color: #fff; font-size: 14px; margin-bottom: 10px;
     }
     button {
-      padding: 10px 14px; border: 0; border-radius: 10px;
+      padding: 10px 13px; border: 0; border-radius: 10px;
       background: #c88a4b; color: #140f0c; font-weight: 700;
-      font-size: 14px; cursor: pointer;
+      font-size: 13px; cursor: pointer;
     }
-    button.sec {
-      background: #33251d; color: #f7efe8; border: 1px solid #5a4232;
-    }
-    button.done {
-      background: #2b5938; color: #eafff0;
-    }
-    button.danger {
-      background: #7a2424; color: #fff;
-    }
+    button.sec { background: #33251d; color: #f7efe8; border: 1px solid #5a4232; }
+    button.done { background: #2b5938; color: #eafff0; }
+    button.warn { background: #8a5a18; color: #fff6e5; }
+    button.danger { background: #7a2424; color: #fff; }
     .icon-btn {
       width: 42px; height: 42px; padding: 0; font-size: 18px;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      margin-bottom: 12px;
-    }
-    .tab {
-      background: #1b1410; color: #cbb9a8; border: 1px solid #4a3527;
-      padding: 10px 6px; font-size: 13px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab { background: #1b1410; color: #cbb9a8; border: 1px solid #4a3527; padding: 10px 6px; font-size: 13px; }
     .tab.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
     .filter-btn {
       padding: 7px 12px; font-size: 12px; border-radius: 999px;
@@ -79,16 +55,17 @@
     }
     .filter-btn.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .item {
-      background: #17110e; border: 1px solid #3c2b21; border-radius: 12px;
-      padding: 12px; margin-bottom: 8px;
-    }
+    .item { background: #17110e; border: 1px solid #3c2b21; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; background: #2f2118; color: #e6b88a;
-    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #2f2118; color: #e6b88a; }
     .badge.done { background: #23472d; color: #d8ffe4; }
+    .badge.bad { background: #5e1d1d; color: #ffd9d9; }
+    .alert-banner {
+      background: #3a2310; border: 1px solid #e6b88a; color: #ffe6c7;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+      display: none; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .alert-banner.show { display: flex; }
     .preview-box {
       background: #17110e; border: 1px dashed #5a4232; border-radius: 12px;
       padding: 10px; margin-bottom: 10px; text-align: center;
@@ -122,18 +99,20 @@
           <div class="muted" id="loginHint">رقم هاتف أو بريد إلكتروني + كلمة المرور</div>
         </div>
       </div>
-
       <label>رقم الهاتف أو البريد الإلكتروني</label>
       <input id="loginId" type="text" placeholder="مثال: 07700000000 أو admin@shumookh.iq" />
-
       <label>كلمة المرور</label>
       <input id="loginPass" type="password" placeholder="أدخل كلمة المرور" />
-
       <button style="width:100%;" onclick="login()">تسجيل الدخول</button>
       <div class="msg" id="loginMsg">أول مرة تكدر تدخل بأي رقم/بريد + *999$، وبعدها ثبّت الرقم والرمز من الإعدادات.</div>
     </div>
 
     <div class="hidden" id="panel">
+      <div class="alert-banner" id="newOrderBanner">
+        <span id="newOrderText">وصل طلب جديد!</span>
+        <button type="button" onclick="ackNewOrders()">عرض الطلبات</button>
+      </div>
+
       <div class="card top">
         <div class="brand">
           <button class="icon-btn sec" title="الإعدادات" onclick="toggleSettings()">⚙️</button>
@@ -142,7 +121,10 @@
             <div class="muted" id="adminAccountLabel"></div>
           </div>
         </div>
-        <button class="sec" onclick="openLogoutModal()">خروج</button>
+        <div class="row">
+          <button type="button" class="sec" onclick="enableBrowserNotifications()">🔔 إشعارات</button>
+          <button class="sec" onclick="openLogoutModal()">خروج</button>
+        </div>
       </div>
 
       <div class="card hidden" id="settingsCard">
@@ -150,7 +132,7 @@
         <div class="grid2">
           <div>
             <label>رقم الهاتف أو البريد المعتمد</label>
-            <input id="cfgAccount" type="text" placeholder="ثبّت الرقم أو البريد" />
+            <input id="cfgAccount" type="text" />
           </div>
           <div>
             <label>كلمة المرور الجديدة</label>
@@ -172,17 +154,16 @@
       </div>
 
       <div class="tabs">
-        <button class="tab active" id="tabOrders" onclick="switchTab('orders')">📦 الطلبات</button>
+        <button class="tab active" id="tabOrders" onclick="switchTab('orders')">📦 الطلبات <span class="badge" id="pendingBadge">0</span></button>
         <button class="tab" id="tabDrinks" onclick="switchTab('drinks')">☕ المشروبات</button>
         <button class="tab" id="tabSweets" onclick="switchTab('sweets')">🍰 الحلويات</button>
         <button class="tab" id="tabCustomers" onclick="switchTab('customers')">👥 الزبائن</button>
       </div>
 
-      <!-- 1. الطلبات -->
       <div class="card" id="secOrders">
         <div class="row" style="justify-content:space-between;margin-bottom:10px;">
           <h2 style="margin:0;">الطلبات (سفري / دلفري)</h2>
-          <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="importLocalCustomerOrders()">سحب طلبات هذا الجهاز</button>
+          <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="refreshFromShared()">🔄 تحديث الآن</button>
         </div>
         <div class="row" style="margin-bottom:12px;">
           <button type="button" class="filter-btn active" id="fltActive" onclick="setOrderFilter('active')">الجارية</button>
@@ -192,29 +173,22 @@
         <div id="ordersList"></div>
       </div>
 
-      <!-- 2. المشروبات -->
       <div class="card hidden" id="secDrinks">
         <h2 id="drinksFormTitle">إضافة مشروب</h2>
         <div class="grid2">
           <input id="drinkName" type="text" placeholder="اسم المشروب" />
           <input id="drinkPrice" type="number" placeholder="السعر (د.ع)" />
         </div>
-
         <input id="drinkGalleryFile" type="file" accept="image/*,video/*" class="hidden" onchange="onMediaPicked('drinks', this)" />
         <input id="drinkCameraPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="onMediaPicked('drinks', this)" />
         <input id="drinkCameraVideo" type="file" accept="video/*" capture="environment" class="hidden" onchange="onMediaPicked('drinks', this)" />
-
         <div class="row" style="margin-bottom:10px;">
           <button type="button" class="sec" onclick="document.getElementById('drinkGalleryFile').click()">🖼️ من الاستوديو</button>
           <button type="button" class="sec" onclick="document.getElementById('drinkCameraPhoto').click()">📷 تصوير صورة</button>
           <button type="button" class="sec" onclick="document.getElementById('drinkCameraVideo').click()">🎥 تصوير فيديو</button>
           <button type="button" class="sec" onclick="clearDraftMedia('drinks')">إزالة الملف</button>
         </div>
-
-        <div class="preview-box" id="drinksPreview">
-          <span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>
-        </div>
-
+        <div class="preview-box" id="drinksPreview"><span class="muted">لم يتم اختيار صورة أو فيديو بعد</span></div>
         <div class="row">
           <button id="drinksSubmitBtn" onclick="saveMenuItem('drinks')">إضافة للمشروبات</button>
           <button id="drinksCancelBtn" type="button" class="sec hidden" onclick="cancelEdit('drinks')">إلغاء التعديل</button>
@@ -222,29 +196,22 @@
         <div id="drinksList" style="margin-top:12px;"></div>
       </div>
 
-      <!-- 3. الحلويات -->
       <div class="card hidden" id="secSweets">
         <h2 id="sweetsFormTitle">إضافة حلى</h2>
         <div class="grid2">
           <input id="sweetName" type="text" placeholder="اسم الحلى" />
           <input id="sweetPrice" type="number" placeholder="السعر (د.ع)" />
         </div>
-
         <input id="sweetGalleryFile" type="file" accept="image/*,video/*" class="hidden" onchange="onMediaPicked('sweets', this)" />
         <input id="sweetCameraPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="onMediaPicked('sweets', this)" />
         <input id="sweetCameraVideo" type="file" accept="video/*" capture="environment" class="hidden" onchange="onMediaPicked('sweets', this)" />
-
         <div class="row" style="margin-bottom:10px;">
           <button type="button" class="sec" onclick="document.getElementById('sweetGalleryFile').click()">🖼️ من الاستوديو</button>
           <button type="button" class="sec" onclick="document.getElementById('sweetCameraPhoto').click()">📷 تصوير صورة</button>
           <button type="button" class="sec" onclick="document.getElementById('sweetCameraVideo').click()">🎥 تصوير فيديو</button>
           <button type="button" class="sec" onclick="clearDraftMedia('sweets')">إزالة الملف</button>
         </div>
-
-        <div class="preview-box" id="sweetsPreview">
-          <span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>
-        </div>
-
+        <div class="preview-box" id="sweetsPreview"><span class="muted">لم يتم اختيار صورة أو فيديو بعد</span></div>
         <div class="row">
           <button id="sweetsSubmitBtn" onclick="saveMenuItem('sweets')">إضافة للحلويات</button>
           <button id="sweetsCancelBtn" type="button" class="sec hidden" onclick="cancelEdit('sweets')">إلغاء التعديل</button>
@@ -252,7 +219,6 @@
         <div id="sweetsList" style="margin-top:12px;"></div>
       </div>
 
-      <!-- 4. الزبائن -->
       <div class="card hidden" id="secCustomers">
         <h2>متابعة الزبائن باليوزر</h2>
         <div class="grid2">
@@ -267,7 +233,6 @@
     </div>
   </div>
 
-  <!-- نافذة تأكيد الخروج -->
   <div class="modal-backdrop" id="logoutModal">
     <div class="card" style="width:100%;max-width:360px;margin:0;text-align:center;">
       <h2>تأكيد الخروج</h2>
@@ -279,7 +244,6 @@
     </div>
   </div>
 
-  <!-- نافذة تأكيد حذف منتج -->
   <div class="modal-backdrop" id="deleteModal">
     <div class="card" style="width:100%;max-width:360px;margin:0;text-align:center;">
       <h2>تأكيد الحذف</h2>
@@ -292,162 +256,173 @@
   </div>
 
   <script>
-    const STORE_KEY = 'shumookh_admin_v6';
-    const CUSTOMER_KEY = 'shumookh_v3';
+    const ADMIN_KEY = 'shumookh_admin_v8';
+    const SHARED_ORDERS_KEY = 'shumookh_shared_orders_v1';
+    const SHARED_MENU_KEY = 'shumookh_shared_menu_v1';
     const CUSTOMER_URL = 'https://kly248688-create.github.io/shumookh-coffee/';
+    const bus = ('BroadcastChannel' in window) ? new BroadcastChannel('shumookh_bus_v1') : null;
+
     const draftMedia = { drinks: null, sweets: null };
     const editingIndex = { drinks: null, sweets: null };
     let pendingDelete = null;
     let orderFilter = 'active';
+    let knownOrderIds = new Set();
 
     function normalizeAccount(val) {
       return (val || '').trim().toLowerCase().replace(/\s+/g, '');
     }
 
-    function seed() {
+    function seedAdmin() {
       return {
-        account: '',
-        accountLocked: false,
-        sessionActive: false,
-        passwordHash: btoa('*999$'),
-        lat: '36.3400',
-        lng: '43.1300',
-        drinks: [{ name: 'إسبريسو شموخ', price: 3000, mediaData: '', mediaType: 'image' }],
-        sweets: [{ name: 'تشيز كيك لوتس', price: 5000, mediaData: '', mediaType: 'image' }],
-        customers: [{ code: '557m', name: 'محمود', visits: 5 }],
-        orders: [
-          {
-            id: 'ORD-1001',
-            name: 'محمود',
-            code: '557m',
-            phone: '07700000000',
-            type: 'دلفري',
-            address: 'الموصل - الزهور',
-            item: 'لاتيه مثلج',
-            itemPrice: 4500,
-            deliveryFee: 2000,
-            status: 'بانتظار التسعير'
-          }
-        ]
+        account: '', accountLocked: false, sessionActive: false,
+        passwordHash: btoa('*999$'), lat: '36.3400', lng: '43.1300',
+        customers: [{ code: '557m', name: 'محمود', visits: 5 }]
       };
     }
 
-    function getStore() {
-      try {
-        return { ...seed(), ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') };
-      } catch {
-        return seed();
-      }
+    function seedMenu() {
+      return {
+        drinks: [{ name: 'إسبريسو شموخ', price: 3000, mediaData: '', mediaType: 'image' }],
+        sweets: [{ name: 'تشيز كيك لوتس', price: 5000, mediaData: '', mediaType: 'image' }]
+      };
     }
 
-    function saveStore(s) {
+    function getAdmin() {
+      try { return { ...seedAdmin(), ...JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}') }; }
+      catch { return seedAdmin(); }
+    }
+
+    function saveAdmin(a) { localStorage.setItem(ADMIN_KEY, JSON.stringify(a)); }
+
+    function getMenu() {
+      try { return { ...seedMenu(), ...JSON.parse(localStorage.getItem(SHARED_MENU_KEY) || '{}') }; }
+      catch { return seedMenu(); }
+    }
+
+    function saveMenu(m) {
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(s));
+        localStorage.setItem(SHARED_MENU_KEY, JSON.stringify(m));
+        bus?.postMessage({ type: 'menu_updated' });
         return true;
       } catch {
-        setMsg('حجم الفيديو/الصورة أكبر من مساحة التخزين المحلية؛ جرّب ملف أصغر أو اربطه بـ Supabase Storage.');
+        setMsg('حجم الفيديو/الصورة كبير للتخزين المحلي؛ جرّب ملفاً أصغر.');
         return false;
       }
     }
 
-    function setMsg(t) {
-      document.getElementById('panelMsg').textContent = t;
+    function getOrders() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SHARED_ORDERS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
     }
 
-    function showPanel(s) {
+    function saveOrders(list) {
+      localStorage.setItem(SHARED_ORDERS_KEY, JSON.stringify(list));
+      bus?.postMessage({ type: 'orders_updated' });
+    }
+
+    function setMsg(t) { document.getElementById('panelMsg').textContent = t; }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch {}
+    }
+
+    async function enableBrowserNotifications() {
+      if (!('Notification' in window)) return setMsg('المتصفح لا يدعم إشعارات النظام.');
+      const p = await Notification.requestPermission();
+      setMsg(p === 'granted' ? 'تم تفعيل إشعارات الجهاز.' : 'لم يتم السماح بالإشعارات.');
+    }
+
+    function notifyNewOrder(o) {
+      playBeep();
+      document.getElementById('newOrderText').textContent = `🔔 طلب جديد من ${o.name} (${o.item} - ${o.type})`;
+      document.getElementById('newOrderBanner').classList.add('show');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('قهوة شموخ — طلب جديد', {
+          body: `${o.name}: ${o.item} (${o.type})`,
+          icon: './1797870729443.jpg'
+        });
+      }
+    }
+
+    function ackNewOrders() {
+      document.getElementById('newOrderBanner').classList.remove('show');
+      switchTab('orders');
+    }
+
+    function showPanel(a) {
       document.getElementById('loginCard').classList.add('hidden');
       document.getElementById('panel').classList.remove('hidden');
-      const lockBadge = s.accountLocked ? ' (مثبت)' : ' (غير مثبت بعد)';
-      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + (s.account || '—') + lockBadge;
-      document.getElementById('cfgAccount').value = s.account || '';
-      document.getElementById('cfgLat').value = s.lat;
-      document.getElementById('cfgLng').value = s.lng;
+      document.getElementById('adminAccountLabel').textContent =
+        'الحساب: ' + (a.account || '—') + (a.accountLocked ? ' (مثبت)' : ' (غير مثبت)');
+      document.getElementById('cfgAccount').value = a.account || '';
+      document.getElementById('cfgLat').value = a.lat;
+      document.getElementById('cfgLng').value = a.lng;
+      knownOrderIds = new Set(getOrders().map(o => o.id));
       renderAll();
     }
 
-    function showLogin(s) {
+    function showLogin(a) {
       document.getElementById('panel').classList.add('hidden');
       document.getElementById('loginCard').classList.remove('hidden');
       document.getElementById('loginPass').value = '';
-      if (s.accountLocked && s.account) {
-        document.getElementById('loginHint').textContent = 'الدخول مقيّد بالحساب المثبّت: ' + s.account;
+      if (a.accountLocked && a.account) {
+        document.getElementById('loginHint').textContent = 'الدخول مقيّد بالحساب المثبّت: ' + a.account;
         document.getElementById('loginMsg').textContent = 'أدخل الرقم/البريد المثبّت وكلمة المرور المعتمدة.';
-      } else {
-        document.getElementById('loginHint').textContent = 'رقم هاتف أو بريد إلكتروني + كلمة المرور';
-        document.getElementById('loginMsg').textContent = 'أول مرة تكدر تدخل بأي رقم/بريد + *999$، وبعدها ثبّت الرقم والرمز من الإعدادات.';
       }
     }
 
     function login() {
       const rawId = document.getElementById('loginId').value.trim();
-      const normId = normalizeAccount(rawId);
       const pass = document.getElementById('loginPass').value;
-      const s = getStore();
-
-      if (!normId) {
-        document.getElementById('loginMsg').textContent = 'اكتب رقم الهاتف أو البريد.';
-        return;
+      const a = getAdmin();
+      if (!normalizeAccount(rawId)) return (document.getElementById('loginMsg').textContent = 'اكتب رقم الهاتف أو البريد.');
+      if (btoa(pass) !== a.passwordHash) return (document.getElementById('loginMsg').textContent = 'كلمة المرور غير صحيحة.');
+      if (a.accountLocked && a.account && normalizeAccount(a.account) !== normalizeAccount(rawId)) {
+        return (document.getElementById('loginMsg').textContent = 'الدخول مسموح فقط للرقم/البريد المثبّت.');
       }
-      if (btoa(pass) !== s.passwordHash) {
-        document.getElementById('loginMsg').textContent = 'كلمة المرور غير صحيحة.';
-        return;
-      }
-      if (s.accountLocked && s.account && normalizeAccount(s.account) !== normId) {
-        document.getElementById('loginMsg').textContent = 'هذا الحساب غير معتمد؛ الدخول مسموح فقط للرقم/البريد المثبّت.';
-        return;
-      }
-
-      if (!s.account) s.account = rawId;
-      s.sessionActive = true;
-      saveStore(s);
-      showPanel(s);
+      if (!a.account) a.account = rawId;
+      a.sessionActive = true;
+      saveAdmin(a);
+      showPanel(a);
     }
 
-    function openLogoutModal() {
-      document.getElementById('logoutModal').classList.add('open');
-    }
-
-    function closeLogoutModal() {
-      document.getElementById('logoutModal').classList.remove('open');
-    }
-
+    function openLogoutModal() { document.getElementById('logoutModal').classList.add('open'); }
+    function closeLogoutModal() { document.getElementById('logoutModal').classList.remove('open'); }
     function confirmLogout() {
-      const s = getStore();
-      s.sessionActive = false;
-      saveStore(s);
-      closeLogoutModal();
-      showLogin(s);
+      const a = getAdmin(); a.sessionActive = false; saveAdmin(a);
+      closeLogoutModal(); showLogin(a);
     }
 
-    function toggleSettings() {
-      document.getElementById('settingsCard').classList.toggle('hidden');
-    }
-
+    function toggleSettings() { document.getElementById('settingsCard').classList.toggle('hidden'); }
     function saveSettings() {
-      const s = getStore();
+      const a = getAdmin();
       const acc = document.getElementById('cfgAccount').value.trim();
       const newPass = document.getElementById('cfgPass').value;
-      if (!acc) return setMsg('اكتب رقم الهاتف أو البريد المعتمد لتثبيته.');
-
-      s.account = acc;
-      s.accountLocked = true;
-      if (newPass.trim()) s.passwordHash = btoa(newPass.trim());
-      s.lat = document.getElementById('cfgLat').value.trim() || s.lat;
-      s.lng = document.getElementById('cfgLng').value.trim() || s.lng;
-      saveStore(s);
-
+      if (!acc) return setMsg('اكتب رقم الهاتف أو البريد لتثبيته.');
+      a.account = acc; a.accountLocked = true;
+      if (newPass.trim()) a.passwordHash = btoa(newPass.trim());
+      a.lat = document.getElementById('cfgLat').value.trim() || a.lat;
+      a.lng = document.getElementById('cfgLng').value.trim() || a.lng;
+      saveAdmin(a);
       document.getElementById('cfgPass').value = '';
-      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + s.account + ' (مثبت)';
-      setMsg('تم تثبيت الرقم/البريد والرمز؛ بعد أي خروج لن يدخل غير هذا الحساب.');
+      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + a.account + ' (مثبت)';
+      setMsg('تم تثبيت الحساب والرمز.');
     }
 
     async function copyCustomerLink() {
-      try {
-        await navigator.clipboard.writeText(CUSTOMER_URL);
-        setMsg('تم نسخ رابط الزبون.');
-      } catch {
-        setMsg(CUSTOMER_URL);
-      }
+      try { await navigator.clipboard.writeText(CUSTOMER_URL); setMsg('تم نسخ رابط الزبون.'); }
+      catch { setMsg(CUSTOMER_URL); }
     }
 
     function switchTab(tab) {
@@ -460,55 +435,47 @@
     function setOrderFilter(mode) {
       orderFilter = mode;
       ['active', 'done', 'all'].forEach(m => {
-        const id = 'flt' + m[0].toUpperCase() + m.slice(1);
-        document.getElementById(id).classList.toggle('active', m === mode);
+        document.getElementById('flt' + m[0].toUpperCase() + m.slice(1)).classList.toggle('active', m === mode);
       });
       renderOrders();
     }
 
-    function importLocalCustomerOrders() {
-      try {
-        const cust = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || '{}');
-        const list = Array.isArray(cust.orders) ? cust.orders : [];
-        if (!list.length) return setMsg('لا توجد طلبات زبون محفوظة على هذا الجهاز.');
+    function refreshFromShared() {
+      const orders = getOrders();
+      orders.forEach(o => {
+        if (!knownOrderIds.has(o.id) && o.status === 'بانتظار رد الإدارة') {
+          notifyNewOrder(o);
+        }
+        knownOrderIds.add(o.id);
+      });
+      renderOrders();
+      renderMenu('drinks');
+      renderMenu('sweets');
+      setMsg('تم التحديث.');
+    }
 
-        const s = getStore();
-        let added = 0;
-        list.forEach(o => {
-          if (!s.orders.some(x => x.id === o.id)) {
-            s.orders.unshift({
-              id: o.id,
-              name: o.name || cust.name || 'زبون',
-              code: o.userCode || cust.code || '—',
-              phone: o.phone || '—',
-              type: o.type || 'سفري',
-              address: o.address || 'استلام من المحل',
-              item: o.item || 'طلب',
-              itemPrice: Number(o.itemPrice) || 0,
-              deliveryFee: Number(o.deliveryFee) || 0,
-              status: o.status || 'بانتظار التسعير'
-            });
-            added++;
-          }
-        });
-        saveStore(s);
-        renderOrders();
-        setMsg(added ? `تم سحب ${added} طلب جديد.` : 'كل طلبات هذا الجهاز مسحوبة مسبقاً.');
-      } catch {
-        setMsg('تعذر قراءة طلبات الجهاز.');
-      }
+    function updateOrder(id, status) {
+      const orders = getOrders();
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const fee = Math.max(0, Number(document.getElementById('fee_' + id)?.value) || 0);
+      const note = (document.getElementById('note_' + id)?.value || '').trim();
+      o.deliveryFee = fee;
+      o.status = status;
+      o.note = note;
+      o.updatedAt = Date.now();
+      saveOrders(orders);
+      renderOrders();
+      setMsg(`تم إبلاغ الزبون (${o.code}): ${status}`);
     }
 
     function renderDraftPreview(kind) {
       const box = document.getElementById(kind + 'Preview');
       const d = draftMedia[kind];
-      if (!d || !d.mediaData) {
-        box.innerHTML = '<span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>';
-        return;
-      }
+      if (!d || !d.mediaData) return (box.innerHTML = '<span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>');
       box.innerHTML = d.mediaType === 'video'
-        ? `<div class="muted">معاينة فيديو قصير</div><video src="${d.mediaData}" controls playsinline></video>`
-        : `<div class="muted">معاينة صورة</div><img src="${d.mediaData}" alt="معاينة" />`;
+        ? `<video src="${d.mediaData}" controls playsinline></video>`
+        : `<img src="${d.mediaData}" alt="معاينة" />`;
     }
 
     function onMediaPicked(kind, input) {
@@ -517,40 +484,27 @@
       const isVideo = file.type.startsWith('video/');
       const reader = new FileReader();
       reader.onload = () => {
-        draftMedia[kind] = {
-          mediaData: reader.result,
-          mediaType: isVideo ? 'video' : 'image'
-        };
+        draftMedia[kind] = { mediaData: reader.result, mediaType: isVideo ? 'video' : 'image' };
         renderDraftPreview(kind);
-        setMsg(isVideo ? 'تم اختيار مقطع الفيديو.' : 'تم اختيار الصورة.');
       };
       reader.readAsDataURL(file);
       input.value = '';
     }
 
-    function clearDraftMedia(kind) {
-      draftMedia[kind] = null;
-      renderDraftPreview(kind);
-    }
+    function clearDraftMedia(kind) { draftMedia[kind] = null; renderDraftPreview(kind); }
 
     function startEditItem(kind, idx) {
-      const s = getStore();
-      const item = s[kind][idx];
+      const item = getMenu()[kind][idx];
       if (!item) return;
       const isDrink = kind === 'drinks';
-
       editingIndex[kind] = idx;
       document.getElementById(isDrink ? 'drinkName' : 'sweetName').value = item.name;
       document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value = item.price;
-      draftMedia[kind] = item.mediaData
-        ? { mediaData: item.mediaData, mediaType: item.mediaType || 'image' }
-        : null;
+      draftMedia[kind] = item.mediaData ? { mediaData: item.mediaData, mediaType: item.mediaType || 'image' } : null;
       renderDraftPreview(kind);
-
       document.getElementById(kind + 'FormTitle').textContent = isDrink ? 'تعديل مشروب' : 'تعديل حلى';
       document.getElementById(kind + 'SubmitBtn').textContent = 'حفظ التعديل';
       document.getElementById(kind + 'CancelBtn').classList.remove('hidden');
-      setMsg(`جاري تعديل: ${item.name}`);
     }
 
     function cancelEdit(kind) {
@@ -569,115 +523,83 @@
       const name = document.getElementById(isDrink ? 'drinkName' : 'sweetName').value.trim();
       const price = Number(document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value) || 0;
       if (!name || !price) return setMsg('اكتب الاسم والسعر.');
-
       const media = draftMedia[kind] || { mediaData: '', mediaType: 'image' };
-      const s = getStore();
+      const menu = getMenu();
       const entry = { name, price, mediaData: media.mediaData, mediaType: media.mediaType };
-
-      if (editingIndex[kind] !== null) {
-        s[kind][editingIndex[kind]] = entry;
-      } else {
-        s[kind].unshift(entry);
-      }
-
-      if (!saveStore(s)) return;
-
-      const wasEditing = editingIndex[kind] !== null;
+      if (editingIndex[kind] !== null) menu[kind][editingIndex[kind]] = entry;
+      else menu[kind].unshift(entry);
+      if (!saveMenu(menu)) return;
       cancelEdit(kind);
       renderMenu(kind);
-      setMsg(wasEditing ? `تم حفظ التعديل على ${name}.` : `تمت إضافة ${name}.`);
+      setMsg(`تم حفظ ${name} وتحديثه للزبون.`);
     }
 
     function openDeleteModal(kind, idx) {
-      const s = getStore();
-      const item = s[kind][idx];
+      const item = getMenu()[kind][idx];
       if (!item) return;
       pendingDelete = { kind, idx };
       document.getElementById('deleteModalText').textContent = `هل أنت متأكد من حذف «${item.name}»؟`;
       document.getElementById('deleteModal').classList.add('open');
     }
 
-    function closeDeleteModal() {
-      pendingDelete = null;
-      document.getElementById('deleteModal').classList.remove('open');
-    }
+    function closeDeleteModal() { pendingDelete = null; document.getElementById('deleteModal').classList.remove('open'); }
 
     function confirmDeleteItem() {
       if (!pendingDelete) return;
       const { kind, idx } = pendingDelete;
-      const s = getStore();
-      const removed = s[kind][idx];
-      s[kind].splice(idx, 1);
-      saveStore(s);
-
-      if (editingIndex[kind] === idx) cancelEdit(kind);
-      else if (editingIndex[kind] !== null && editingIndex[kind] > idx) editingIndex[kind]--;
-
+      const menu = getMenu();
+      menu[kind].splice(idx, 1);
+      saveMenu(menu);
       closeDeleteModal();
+      cancelEdit(kind);
       renderMenu(kind);
-      setMsg(`تم حذف «${removed ? removed.name : 'المنتج'}».`);
-    }
-
-    function updateOrder(id, status) {
-      const s = getStore();
-      const o = s.orders.find(x => x.id === id);
-      if (!o) return;
-      const feeInput = document.getElementById('fee_' + id);
-      if (feeInput) o.deliveryFee = Math.max(0, Number(feeInput.value) || 0);
-      o.status = status;
-      saveStore(s);
-      renderOrders();
-      const total = (Number(o.itemPrice) || 0) + (Number(o.deliveryFee) || 0);
-      setMsg(`تم تحديث الطلب ${id}: ${status} (المجموع: ${total.toLocaleString()} د.ع)`);
+      setMsg('تم حذف المنتج.');
     }
 
     function recordVisitByCode() {
       const code = document.getElementById('custCode').value.trim().toLowerCase();
       const name = document.getElementById('custName').value.trim() || 'زبون';
       if (!code) return setMsg('اكتب يوزر الزبون.');
-      const s = getStore();
-      let c = s.customers.find(x => x.code.toLowerCase() === code);
-      if (!c) {
-        c = { code, name, visits: 1 };
-        s.customers.unshift(c);
-      } else {
-        c.visits = c.visits >= 6 ? 0 : c.visits + 1;
-      }
-      saveStore(s);
-      renderCustomers();
-      setMsg(`تم تحديث زيارة ${c.name} (${c.code}) -> ${c.visits}/6`);
+      const a = getAdmin();
+      let c = a.customers.find(x => x.code.toLowerCase() === code);
+      if (!c) { c = { code, name, visits: 1 }; a.customers.unshift(c); }
+      else { c.visits = c.visits >= 6 ? 0 : c.visits + 1; }
+      saveAdmin(a); renderCustomers();
     }
 
     function renderOrders() {
-      const s = getStore();
-      const filtered = s.orders.filter(o => {
-        const isDone = o.status === 'مكتمل';
-        if (orderFilter === 'active') return !isDone;
-        if (orderFilter === 'done') return isDone;
+      const orders = getOrders();
+      const pendingCount = orders.filter(o => o.status === 'بانتظار رد الإدارة').length;
+      document.getElementById('pendingBadge').textContent = pendingCount;
+
+      const list = orders.filter(o => {
+        const done = o.status === 'مكتمل';
+        if (orderFilter === 'active') return !done;
+        if (orderFilter === 'done') return done;
         return true;
       });
+      if (!list.length) return (document.getElementById('ordersList').innerHTML = '<div class="muted">لا توجد طلبات هنا.</div>');
 
-      if (!filtered.length) {
-        document.getElementById('ordersList').innerHTML = '<div class="muted">لا توجد طلبات في هذا القسم.</div>';
-        return;
-      }
-
-      document.getElementById('ordersList').innerHTML = filtered.map(o => {
-        const isDone = o.status === 'مكتمل';
+      document.getElementById('ordersList').innerHTML = list.map(o => {
         const total = (Number(o.itemPrice) || 0) + (Number(o.deliveryFee) || 0);
+        const badgeClass = o.status === 'مكتمل' ? 'done' : (o.status === 'غير متوفر' ? 'bad' : '');
         return `
           <div class="item">
             <div class="row" style="justify-content:space-between;">
               <strong>${o.id} — ${o.name} <span class="badge">${o.code}</span></strong>
-              <span class="badge ${isDone ? 'done' : ''}">${o.type} • ${o.status}</span>
+              <span class="badge ${badgeClass}">${o.type} • ${o.status}</span>
             </div>
             <div class="muted" style="margin:6px 0;">
-              الطلب: ${o.item} (${Number(o.itemPrice || 0).toLocaleString()} د.ع) | المجموع: <strong style="color:#e6b88a;">${total.toLocaleString()} د.ع</strong><br/>
+              الطلب: ${o.item} (${Number(o.itemPrice).toLocaleString()} د.ع) | المجموع: <strong style="color:#e6b88a;">${total.toLocaleString()} د.ع</strong><br/>
               الهاتف: ${o.phone} | العنوان: ${o.address}
             </div>
-            <div class="row">
-              <input id="fee_${o.id}" type="number" style="width:150px;margin:0;" value="${Number(o.deliveryFee) || 0}" placeholder="كلفة التوصيل" />
-              <button onclick="updateOrder('${o.id}', 'قيد التجهيز')">تجهيز وتسعير</button>
+            <div class="grid2">
+              <input id="fee_${o.id}" type="number" style="margin:0;" value="${Number(o.deliveryFee) || 0}" placeholder="كلفة التوصيل" />
+              <input id="note_${o.id}" type="text" style="margin:0;" value="${o.note || ''}" placeholder="ملاحظة للزبون (مثلاً: خلص الحار)" />
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <button onclick="updateOrder('${o.id}', 'متوفر وقيد التجهيز')">✅ متوفر وتجهيز</button>
+              <button class="warn" onclick="updateOrder('${o.id}', 'غير متوفر')">❌ غير متوفر</button>
               <button class="sec" onclick="updateOrder('${o.id}', 'جاهز للاستلام')">جاهز</button>
               <button class="sec" onclick="updateOrder('${o.id}', 'خرج للتوصيل')">خرج للتوصيل</button>
               <button class="done" onclick="updateOrder('${o.id}', 'مكتمل')">مكتمل</button>
@@ -688,18 +610,13 @@
     }
 
     function renderMenu(kind) {
-      const s = getStore();
+      const menu = getMenu();
       const target = document.getElementById(kind === 'drinks' ? 'drinksList' : 'sweetsList');
-      if (!s[kind].length) {
-        target.innerHTML = '<div class="muted">لا توجد عناصر مضافة حالياً.</div>';
-        return;
-      }
-      target.innerHTML = s[kind].map((i, idx) => {
-        const mediaHtml = !i.mediaData
-          ? '<div class="muted">بدون صورة أو فيديو</div>'
-          : (i.mediaType === 'video'
-              ? `<video src="${i.mediaData}" controls playsinline></video>`
-              : `<img src="${i.mediaData}" alt="${i.name}" />`);
+      if (!menu[kind].length) return (target.innerHTML = '<div class="muted">لا توجد عناصر.</div>');
+      target.innerHTML = menu[kind].map((i, idx) => {
+        const mediaHtml = !i.mediaData ? '' : (i.mediaType === 'video'
+          ? `<video src="${i.mediaData}" controls playsinline></video>`
+          : `<img src="${i.mediaData}" alt="${i.name}" />`);
         return `
           <div class="item">
             <div class="row" style="justify-content:space-between;">
@@ -717,30 +634,29 @@
     }
 
     function renderCustomers() {
-      const s = getStore();
-      document.getElementById('customersList').innerHTML = s.customers.map(c => `
+      const a = getAdmin();
+      document.getElementById('customersList').innerHTML = a.customers.map(c => `
         <div class="item row" style="justify-content:space-between;">
           <div><strong>${c.name}</strong> <span class="badge">${c.code}</span></div>
-          <div>${c.visits}/6 ${c.visits >= 6 ? '<span class="badge">🎁 مستحق المكافأة</span>' : ''}</div>
+          <div>${c.visits}/6 ${c.visits >= 6 ? '<span class="badge">🎁 مكافأة</span>' : ''}</div>
         </div>
       `).join('');
     }
 
     function renderAll() {
-      renderOrders();
-      renderMenu('drinks');
-      renderMenu('sweets');
-      renderCustomers();
-      renderDraftPreview('drinks');
-      renderDraftPreview('sweets');
+      renderOrders(); renderMenu('drinks'); renderMenu('sweets'); renderCustomers();
+      renderDraftPreview('drinks'); renderDraftPreview('sweets');
     }
 
-    const initialStore = getStore();
-    if (initialStore.sessionActive) {
-      showPanel(initialStore);
-    } else {
-      showLogin(initialStore);
-    }
+    bus?.addEventListener('message', (ev) => {
+      if (ev.data?.type === 'orders_updated' && getAdmin().sessionActive) refreshFromShared();
+    });
+    window.addEventListener('storage', (ev) => {
+      if ((ev.key === SHARED_ORDERS_KEY || ev.key === SHARED_MENU_KEY) && getAdmin().sessionActive) refreshFromShared();
+    });
+
+    const initAdmin = getAdmin();
+    if (initAdmin.sessionActive) showPanel(initAdmin); else showLogin(initAdmin);
   </script>
 </body>
 </html>
