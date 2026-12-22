@@ -3,355 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>قهوة شموخ — منيو وبطاقة الولاء</title>
+  <title>قهوة شموخ</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./1797870729443.jpg" />
   <meta name="theme-color" content="#6f4e37" />
   <style>
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #140f0c;
-      color: #f7efe8;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #140f0c; color: #f7efe8; padding: 16px;
+      display: flex; justify-content: center;
     }
-    .app { width: 100%; max-width: 460px; }
+    .wrap { width: 100%; max-width: 680px; }
     .card {
-      background: #221914;
-      border: 1px solid #4a3527;
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 12px;
-      box-shadow: 0 10px 26px rgba(0,0,0,.4);
+      background: #221914; border: 1px solid #4a3527; border-radius: 18px;
+      padding: 18px; margin-bottom: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .brand img {
-      width: 50px; height: 50px; border-radius: 50%;
+      width: 54px; height: 54px; border-radius: 50%;
       object-fit: cover; border: 1px solid #e6b88a;
     }
     h1 { margin: 0; font-size: 20px; color: #e6b88a; }
     h2 { margin: 0 0 10px; font-size: 16px; color: #e6b88a; }
     .muted { color: #cbb9a8; font-size: 13px; }
-    input, select {
-      width: 100%; box-sizing: border-box; padding: 12px;
-      border-radius: 12px; border: 1px solid #5a4232;
-      background: #16100d; color: #fff; font-size: 15px; margin-bottom: 10px;
-    }
-    button {
-      width: 100%; padding: 12px; border: 0; border-radius: 12px;
-      background: #c88a4b; color: #140f0c; font-weight: 700;
-      font-size: 15px; cursor: pointer;
-    }
-    button.sec {
-      background: #33251d; color: #f7efe8; border: 1px solid #5a4232;
-    }
-    .user-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #17110e; border: 1px solid #4a3527;
-      border-radius: 14px; padding: 12px; margin-bottom: 12px;
-    }
-    .code {
-      background: #2f2118; color: #e6b88a; border: 1px solid #c88a4b;
-      padding: 4px 10px; border-radius: 999px; font-weight: 700; font-family: monospace;
-    }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .tab {
-      background: #1b1410; color: #cbb9a8; border: 1px solid #4a3527;
-      padding: 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    button {
+      padding: 10px 14px; border: 0; border-radius: 10px;
+      background: #c88a4b; color: #140f0c; font-weight: 700; cursor: pointer;
     }
+    button.sec { background: #33251d; color: #f7efe8; border: 1px solid #5a4232; }
+    .tab { background: #1b1410; color: #cbb9a8; border: 1px solid #4a3527; }
     .tab.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
-    .item {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: #17110e; border: 1px solid #3c2b21; border-radius: 14px;
-      padding: 12px; margin-bottom: 8px;
-    }
-    .item small { display: block; color: #cbb9a8; margin-top: 3px; }
-    .price { color: #e6b88a; font-weight: 700; white-space: nowrap; }
-    .mini-btn { width: auto; padding: 8px 12px; font-size: 12px; border-radius: 10px; }
-    .cups { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 14px; }
-    .cup {
-      background: #17110e; border: 1px solid #4a3527; border-radius: 10px;
-      padding: 8px 4px; text-align: center; font-size: 16px; opacity: .45;
-    }
-    .cup.done { opacity: 1; border-color: #e6b88a; background: #2f2118; }
-    .log-item {
-      background: #17110e; border-right: 3px solid #c88a4b;
-      padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 13px;
-    }
-    .tag {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; background: #2f2118; color: #e6b88a; margin-top: 4px;
+    .item { background: #17110e; border: 1px solid #3c2b21; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #2f2118; color: #e6b88a; }
+    .badge.bad { background: #5e1d1d; color: #ffd9d9; }
+    .badge.done { background: #23472d; color: #d8ffe4; }
+    .item img, .item video { max-width: 100%; max-height: 190px; border-radius: 10px; margin-top: 8px; }
+    input, select {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #5a4232; background: #16100d; color: #fff; margin-bottom: 10px;
     }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,.72);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
-    .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <div class="card">
       <div class="brand">
-        <img src="./1797870729443.jpg" alt="شعار قهوة شموخ" />
+        <img src="./1797870729443.jpg" alt="قهوة شموخ" />
         <div>
-          <h1>قهوة شموخ ☕</h1>
-          <div class="muted">منيو، طلبات سفري/دلفري، وبطاقة الولاء</div>
+          <h1>قهوة شموخ</h1>
+          <div class="muted">يوزرك: <strong id="userCodeBadge">557m</strong></div>
         </div>
       </div>
+      <div class="row">
+        <input id="custNameInput" type="text" style="flex:1;margin:0;" placeholder="اكتب اسمك لتوليد اليوزر" />
+        <button class="sec" onclick="saveProfile()">حفظ</button>
+      </div>
     </div>
 
-    <div class="card" id="entryBox">
-      <div class="muted" style="margin-bottom:8px;">اكتب اسمك حتى يتولد لك يوزر خاص بالكاشير (مثلاً: 557m)</div>
-      <input id="nameInput" type="text" maxlength="20" placeholder="اسمك الأول..." />
-      <button onclick="createUser()">دخول وإنشاء اليوزر</button>
+    <div class="tabs">
+      <button class="tab active" id="tDrinks" onclick="switchTab('drinks')">☕ المشروبات</button>
+      <button class="tab" id="tSweets" onclick="switchTab('sweets')">🍰 الحلويات</button>
+      <button class="tab" id="tOrders" onclick="switchTab('orders')">📦 طلباتي</button>
     </div>
 
-    <div class="hidden" id="mainBox">
-      <div class="user-bar">
-        <div>هلا <strong id="uName"></strong></div>
-        <div>اليوزر: <span class="code" id="uCode"></span></div>
-      </div>
+    <div class="card" id="pDrinks">
+      <h2>المشروبات</h2>
+      <div id="drinksBox"></div>
+    </div>
 
-      <div class="tabs">
-        <button class="tab active" id="tabDrinks" onclick="switchTab('drinks')">☕ المشروبات</button>
-        <button class="tab" id="tabSweets" onclick="switchTab('sweets')">🍰 الحلويات</button>
-        <button class="tab" id="tabVisits" onclick="switchTab('visits')">📋 زياراتي</button>
-      </div>
+    <div class="card hidden" id="pSweets">
+      <h2>الحلويات</h2>
+      <div id="sweetsBox"></div>
+    </div>
 
-      <div class="card" id="secDrinks"></div>
-      <div class="card hidden" id="secSweets"></div>
-      <div class="card hidden" id="secVisits"></div>
+    <div class="card hidden" id="pOrders">
+      <div class="row" style="margin-bottom:10px;">
+        <h2 style="margin:0;">متابعة طلباتي</h2>
+        <button class="sec" onclick="renderOrders()">🔄 تحديث</button>
+      </div>
+      <div id="ordersBox"></div>
     </div>
   </div>
 
-  <!-- نافذة تثبيت بيانات الطلب (الاسم + الرقم + العنوان) -->
   <div class="modal-backdrop" id="orderModal">
-    <div class="card" style="width:100%;max-width:420px;margin:0;">
-      <h2>تثبيت بيانات الطلب</h2>
-      <div class="muted" id="modalItemSummary" style="margin-bottom:10px;"></div>
-
+    <div class="card" style="width:100%;max-width:400px;margin:0;">
+      <h2>تأكيد الطلب</h2>
+      <div class="muted" id="orderItemSummary" style="margin-bottom:10px;"></div>
       <label class="muted">الاسم</label>
-      <input id="ordName" type="text" placeholder="الاسم الكامل أو الأول" />
-
+      <input id="ordName" type="text" />
       <label class="muted">رقم الهاتف</label>
-      <input id="ordPhone" type="tel" inputmode="tel" placeholder="07XXXXXXXXX" />
-
+      <input id="ordPhone" type="tel" placeholder="077..." />
       <label class="muted">نوع الطلب</label>
-      <select id="ordType" onchange="toggleAddressReq()">
-        <option value="سفري">سفري (استلام من القهوة)</option>
-        <option value="دلفري">دلفري (توصيل للعنوان)</option>
+      <select id="ordType" onchange="toggleAddr()">
+        <option value="سفري">سفري</option>
+        <option value="دلفري">دلفري</option>
       </select>
-
-      <label class="muted" id="ordAddrLabel">العنوان / ملاحظة الاستلام</label>
-      <input id="ordAddress" type="text" placeholder="المنطقة، الشارع، أقرب نقطة دالة" />
-
-      <div class="row-btns">
-        <button onclick="submitOrder()">إرسال الطلب للإدارة</button>
+      <div id="addrWrap" class="hidden">
+        <label class="muted">العنوان</label>
+        <input id="ordAddr" type="text" placeholder="المنطقة / أقرب نقطة دالة" />
+      </div>
+      <div class="row">
+        <button onclick="submitOrder()">إرسال الطلب</button>
         <button class="sec" onclick="closeOrderModal()">إلغاء</button>
       </div>
     </div>
   </div>
 
   <script>
-    const KEY = 'shumookh_v3';
-    const DRINKS = [
-      { name: 'إسبريسو شموخ', price: 3000 },
-      { name: 'لاتيه حار / مثلج', price: 4500 },
-      { name: 'كابتشينو', price: 4000 },
-      { name: 'بطل قهوة شموخ', price: 7000 }
-    ];
-    const SWEETS = [
-      { name: 'تشيز كيك لوتس', price: 5000 },
-      { name: 'براونيز شوكولاتة', price: 4000 },
-      { name: 'تراميسو', price: 5500 }
-    ];
-
+    const PROFILE_KEY = 'shumookh_customer_profile_v1';
+    const SHARED_ORDERS_KEY = 'shumookh_shared_orders_v1';
+    const SHARED_MENU_KEY = 'shumookh_shared_menu_v1';
+    const bus = ('BroadcastChannel' in window) ? new BroadcastChannel('shumookh_bus_v1') : null;
     let pendingItem = null;
 
-    function fmtIQD(n) {
-      return Number(n || 0).toLocaleString('en-US') + ' د.ع';
+    function seedMenu() {
+      return {
+        drinks: [{ name: 'إسبريسو شموخ', price: 3000, mediaData: '', mediaType: 'image' }],
+        sweets: [{ name: 'تشيز كيك لوتس', price: 5000, mediaData: '', mediaType: 'image' }]
+      };
     }
 
-    function genCode(name) {
-      const num = Math.floor(100 + Math.random() * 900);
-      const letter = (name.trim().match(/[a-zA-Z\u0621-\u064A]/) || ['m'])[0].toLowerCase();
-      return `${num}${letter}`;
+    function getProfile() {
+      try { return { name: 'محمود', code: '557m', phone: '', address: '', ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') }; }
+      catch { return { name: 'محمود', code: '557m', phone: '', address: '' }; }
     }
 
-    function getState() {
-      const raw = localStorage.getItem(KEY);
-      return raw
-        ? JSON.parse(raw)
-        : { name: '', code: '', phone: '', address: '', visits: 0, history: [], orders: [] };
+    function saveProfileData(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+
+    function getMenu() {
+      try { return { ...seedMenu(), ...JSON.parse(localStorage.getItem(SHARED_MENU_KEY) || '{}') }; }
+      catch { return seedMenu(); }
     }
 
-    function saveState(s) {
-      localStorage.setItem(KEY, JSON.stringify(s));
+    function getOrders() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SHARED_ORDERS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
     }
 
-    function createUser() {
-      const name = document.getElementById('nameInput').value.trim();
-      if (!name) return alert('اكتب اسمك أولاً');
-      const s = getState();
-      s.name = name;
-      if (!s.code) s.code = genCode(name);
-      saveState(s);
-      render();
+    function saveOrders(list) {
+      localStorage.setItem(SHARED_ORDERS_KEY, JSON.stringify(list));
+      bus?.postMessage({ type: 'orders_updated' });
     }
 
-    function switchTab(tab) {
-      ['drinks', 'sweets', 'visits'].forEach(t => {
-        document.getElementById('sec' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
-        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    function makeCode(name) {
+      const clean = (name || '').trim().toLowerCase().replace(/\s+/g, '');
+      const num = Math.floor(100 + Math.random() * 899);
+      return `${num}${(clean[0] || 'm')}`;
+    }
+
+    function saveProfile() {
+      const p = getProfile();
+      const name = document.getElementById('custNameInput').value.trim();
+      if (!name) return;
+      if (name !== p.name) p.code = makeCode(name);
+      p.name = name;
+      saveProfileData(p);
+      renderProfile();
+      renderOrders();
+    }
+
+    function renderProfile() {
+      const p = getProfile();
+      document.getElementById('custNameInput').value = p.name || '';
+      document.getElementById('userCodeBadge').textContent = p.code || '557m';
+    }
+
+    function switchTab(t) {
+      ['drinks', 'sweets', 'orders'].forEach(k => {
+        document.getElementById('p' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== t);
+        document.getElementById('t' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === t);
       });
     }
 
-    function openOrderModal(name, price) {
-      const s = getState();
-      pendingItem = { name, price };
-      document.getElementById('modalItemSummary').textContent = `المادة: ${name} — السعر الأولي: ${fmtIQD(price)}`;
-      document.getElementById('ordName').value = s.name || '';
-      document.getElementById('ordPhone').value = s.phone || '';
-      document.getElementById('ordAddress').value = s.address || '';
-      toggleAddressReq();
+    function openOrderModal(kind, idx) {
+      const p = getProfile();
+      pendingItem = getMenu()[kind][idx];
+      if (!pendingItem) return;
+      document.getElementById('orderItemSummary').textContent = `${pendingItem.name} — ${Number(pendingItem.price).toLocaleString()} د.ع`;
+      document.getElementById('ordName').value = p.name || '';
+      document.getElementById('ordPhone').value = p.phone || '';
+      document.getElementById('ordAddr').value = p.address || '';
       document.getElementById('orderModal').classList.add('open');
     }
 
-    function closeOrderModal() {
-      pendingItem = null;
-      document.getElementById('orderModal').classList.remove('open');
-    }
-
-    function toggleAddressReq() {
-      const type = document.getElementById('ordType').value;
-      const lbl = document.getElementById('ordAddrLabel');
-      lbl.textContent = type === 'دلفري'
-        ? 'العنوان الكامل للتوصيل (مطلوب)'
-        : 'ملاحظة الاستلام السفري (اختياري)';
+    function closeOrderModal() { document.getElementById('orderModal').classList.remove('open'); }
+    function toggleAddr() {
+      document.getElementById('addrWrap').classList.toggle('hidden', document.getElementById('ordType').value !== 'دلفري');
     }
 
     function submitOrder() {
-      if (!pendingItem) return;
-      const name = document.getElementById('ordName').value.trim();
+      const p = getProfile();
+      const name = document.getElementById('ordName').value.trim() || p.name || 'زبون';
       const phone = document.getElementById('ordPhone').value.trim();
       const type = document.getElementById('ordType').value;
-      const address = document.getElementById('ordAddress').value.trim();
+      const address = type === 'دلفري' ? (document.getElementById('ordAddr').value.trim() || 'دلفري') : 'استلام من المحل';
+      if (!phone) return alert('اكتب رقم الهاتف.');
 
-      if (!name) return alert('يرجى تثبيت الاسم');
-      if (!phone) return alert('يرجى تثبيت رقم الهاتف');
-      if (type === 'دلفري' && !address) return alert('يرجى كتابة العنوان لطلب الدلفري');
+      p.name = name; p.phone = phone; p.address = address;
+      saveProfileData(p);
 
-      const s = getState();
-      s.name = name;
-      s.phone = phone;
-      s.address = address;
-
-      const dateStr = new Date().toLocaleDateString('ar-IQ');
       const order = {
         id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
-        userCode: s.code,
-        name,
-        phone,
-        type,
-        address: address || 'استلام من المحل',
-        item: pendingItem.name,
-        itemPrice: pendingItem.price,
-        deliveryFee: 0,
-        totalPrice: pendingItem.price,
-        status: 'بانتظار تسعير الإدارة',
-        date: dateStr
+        code: p.code, name, phone, type, address,
+        item: pendingItem.name, itemPrice: Number(pendingItem.price) || 0,
+        deliveryFee: 0, status: 'بانتظار رد الإدارة', note: '', updatedAt: Date.now()
       };
 
-      s.orders.unshift(order);
-      s.history.unshift({
-        item: pendingItem.name,
-        price: fmtIQD(pendingItem.price),
-        type,
-        date: dateStr
-      });
-      if (s.visits < 6) s.visits += 1;
-
-      saveState(s);
+      const orders = getOrders();
+      orders.unshift(order);
+      saveOrders(orders);
       closeOrderModal();
-      render();
-      switchTab('visits');
-      alert(`تم إرسال طلبك (${order.id}) إلى إدارة قهوة شموخ لتحديد الكلفة والتجهيز.`);
+      renderProfile();
+      renderOrders();
+      switchTab('orders');
     }
 
-    function renderMenu(targetId, list) {
-      const el = document.getElementById(targetId);
-      el.innerHTML = list.map(i => `
-        <div class="item">
-          <div>
-            <strong>${i.name}</strong>
-            <small class="price">${fmtIQD(i.price)}</small>
-          </div>
-          <button class="mini-btn" onclick="openOrderModal('${i.name.replace(/'/g, '')}', ${i.price})">طلب</button>
-        </div>
-      `).join('');
-    }
-
-    function render() {
-      const s = getState();
-      if (!s.name) {
-        document.getElementById('entryBox').classList.remove('hidden');
-        document.getElementById('mainBox').classList.add('hidden');
-        return;
-      }
-      document.getElementById('entryBox').classList.add('hidden');
-      document.getElementById('mainBox').classList.remove('hidden');
-      document.getElementById('uName').textContent = s.name;
-      document.getElementById('uCode').textContent = s.code;
-
-      renderMenu('secDrinks', DRINKS);
-      renderMenu('secSweets', SWEETS);
-
-      const cups = Array.from({ length: 6 }, (_, i) =>
-        `<div class="cup ${i < s.visits ? 'done' : ''}">${i < s.visits ? '☕' : i + 1}</div>`
-      ).join('');
-
-      const ordersHtml = s.orders.length
-        ? s.orders.map(o => `
-            <div class="log-item">
-              <div style="display:flex;justify-content:space-between;">
-                <strong>${o.item} (${o.type})</strong>
-                <span class="price">${fmtIQD(o.totalPrice)}</span>
+    function renderMenu() {
+      const menu = getMenu();
+      ['drinks', 'sweets'].forEach(kind => {
+        const box = document.getElementById(kind === 'drinks' ? 'drinksBox' : 'sweetsBox');
+        box.innerHTML = (menu[kind] || []).map((i, idx) => {
+          const media = !i.mediaData ? '' : (i.mediaType === 'video'
+            ? `<video src="${i.mediaData}" controls playsinline></video>`
+            : `<img src="${i.mediaData}" alt="${i.name}" />`);
+          return `
+            <div class="item">
+              <div class="row">
+                <strong>${i.name} — <span class="badge">${Number(i.price).toLocaleString()} د.ع</span></strong>
+                <button onclick="openOrderModal('${kind}', ${idx})">طلب</button>
               </div>
-              <div class="muted">الرقم: ${o.phone} • العنوان: ${o.address}</div>
-              <span class="tag">${o.status} • ${o.date}</span>
+              ${media}
             </div>
-          `).join('')
-        : '<div class="muted">لا توجد طلبات سفري أو دلفري حالياً.</div>';
-
-      const logs = s.history.length
-        ? s.history.map(h => `
-            <div class="log-item">
-              <strong>${h.item}</strong> — <span class="price">${h.price}</span>
-              <div class="muted">${h.type} • ${h.date}</div>
-            </div>
-          `).join('')
-        : '<div class="muted">بعدك ما مسجل زيارات.</div>';
-
-      document.getElementById('secVisits').innerHTML = `
-        <div style="display:flex;justify-content:space-between;">
-          <strong>عدد الزيارات: ${s.visits} / 6</strong>
-          <span class="muted">${s.visits >= 6 ? '🎁 مستحق بطل قهوة!' : 'متبقي ' + (6 - s.visits)}</span>
-        </div>
-        <div class="cups">${cups}</div>
-
-        <h2>الطلبات (سفري / دلفري)</h2>
-        ${ordersHtml}
-
-        <h2 style="margin-top:14px;">سجل الزيارات</h2>
-        ${logs}
-      `;
+          `;
+        }).join('');
+      });
     }
 
-    render();
+    function renderOrders() {
+      const p = getProfile();
+      const orders = getOrders().filter(o => o.code === p.code);
+      if (!orders.length) return (document.getElementById('ordersBox').innerHTML = '<div class="muted">لا توجد طلبات بعد.</div>');
+      document.getElementById('ordersBox').innerHTML = orders.map(o => {
+        const total = (Number(o.itemPrice) || 0) + (Number(o.deliveryFee) || 0);
+        const cls = o.status === 'مكتمل' ? 'done' : (o.status === 'غير متوفر' ? 'bad' : '');
+        return `
+          <div class="item">
+            <div class="row">
+              <strong>${o.id} — ${o.item}</strong>
+              <span class="badge ${cls}">${o.status}</span>
+            </div>
+            <div class="muted" style="margin-top:6px;">
+              النوع: ${o.type} | التوصيل: ${Number(o.deliveryFee || 0).toLocaleString()} د.ع | المجموع: <strong style="color:#e6b88a;">${total.toLocaleString()} د.ع</strong>
+              ${o.note ? `<br/><span style="color:#ffd9d9;">رد الإدارة: ${o.note}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    bus?.addEventListener('message', (ev) => {
+      if (ev.data?.type === 'orders_updated') renderOrders();
+      if (ev.data?.type === 'menu_updated') renderMenu();
+    });
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === SHARED_ORDERS_KEY) renderOrders();
+      if (ev.key === SHARED_MENU_KEY) renderMenu();
+    });
+
+    renderProfile();
+    renderMenu();
+    renderOrders();
   </script>
 </body>
 </html>
