@@ -77,6 +77,13 @@
       display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-size: 11px; background: #2f2118; color: #e6b88a;
     }
+    .preview-box {
+      background: #17110e; border: 1px dashed #5a4232; border-radius: 12px;
+      padding: 10px; margin-bottom: 10px; text-align: center;
+    }
+    .preview-box img, .preview-box video, .item img, .item video {
+      max-width: 100%; max-height: 190px; border-radius: 10px; margin-top: 8px;
+    }
     .msg {
       margin-top: 8px; padding: 10px 12px; border-radius: 10px;
       background: #17110e; border: 1px solid #3c2b21; font-size: 13px; color: #e6b88a;
@@ -154,45 +161,67 @@
         <button class="tab" id="tabCustomers" onclick="switchTab('customers')">👥 الزبائن</button>
       </div>
 
+      <!-- 1. الطلبات -->
       <div class="card" id="secOrders">
         <h2>الطلبات (سفري / دلفري)</h2>
         <div id="ordersList"></div>
       </div>
 
+      <!-- 2. المشروبات -->
       <div class="card hidden" id="secDrinks">
         <h2>إضافة مشروب</h2>
         <div class="grid2">
           <input id="drinkName" type="text" placeholder="اسم المشروب" />
           <input id="drinkPrice" type="number" placeholder="السعر (د.ع)" />
         </div>
-        <div class="grid2">
-          <input id="drinkMedia" type="text" placeholder="رابط صورة أو فيديو قصير (اختياري)" />
-          <select id="drinkMediaType">
-            <option value="image">صورة</option>
-            <option value="video">مقطع فيديو قصير</option>
-          </select>
+
+        <input id="drinkGalleryFile" type="file" accept="image/*,video/*" class="hidden" onchange="onMediaPicked('drinks', this)" />
+        <input id="drinkCameraPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="onMediaPicked('drinks', this)" />
+        <input id="drinkCameraVideo" type="file" accept="video/*" capture="environment" class="hidden" onchange="onMediaPicked('drinks', this)" />
+
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" class="sec" onclick="document.getElementById('drinkGalleryFile').click()">🖼️ من الاستوديو</button>
+          <button type="button" class="sec" onclick="document.getElementById('drinkCameraPhoto').click()">📷 تصوير صورة</button>
+          <button type="button" class="sec" onclick="document.getElementById('drinkCameraVideo').click()">🎥 تصوير فيديو</button>
+          <button type="button" class="sec" onclick="clearDraftMedia('drinks')">إزالة الملف</button>
         </div>
+
+        <div class="preview-box" id="drinksPreview">
+          <span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>
+        </div>
+
         <button onclick="addMenuItem('drinks')">إضافة للمشروبات</button>
         <div id="drinksList" style="margin-top:12px;"></div>
       </div>
 
+      <!-- 3. الحلويات -->
       <div class="card hidden" id="secSweets">
         <h2>إضافة حلى</h2>
         <div class="grid2">
           <input id="sweetName" type="text" placeholder="اسم الحلى" />
           <input id="sweetPrice" type="number" placeholder="السعر (د.ع)" />
         </div>
-        <div class="grid2">
-          <input id="sweetMedia" type="text" placeholder="رابط صورة أو فيديو قصير (اختياري)" />
-          <select id="sweetMediaType">
-            <option value="image">صورة</option>
-            <option value="video">مقطع فيديو قصير</option>
-          </select>
+
+        <input id="sweetGalleryFile" type="file" accept="image/*,video/*" class="hidden" onchange="onMediaPicked('sweets', this)" />
+        <input id="sweetCameraPhoto" type="file" accept="image/*" capture="environment" class="hidden" onchange="onMediaPicked('sweets', this)" />
+        <input id="sweetCameraVideo" type="file" accept="video/*" capture="environment" class="hidden" onchange="onMediaPicked('sweets', this)" />
+
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" class="sec" onclick="document.getElementById('sweetGalleryFile').click()">🖼️ من الاستوديو</button>
+          <button type="button" class="sec" onclick="document.getElementById('sweetCameraPhoto').click()">📷 تصوير صورة</button>
+          <button type="button" class="sec" onclick="document.getElementById('sweetCameraVideo').click()">🎥 تصوير فيديو</button>
+          <button type="button" class="sec" onclick="clearDraftMedia('sweets')">إزالة الملف</button>
         </div>
+
+        <div class="preview-box" id="sweetsPreview">
+          <span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>
+        </div>
+
         <button onclick="addMenuItem('sweets')">إضافة للحلويات</button>
         <div id="sweetsList" style="margin-top:12px;"></div>
       </div>
 
+      <!-- 4. الزبائن -->
       <div class="card hidden" id="secCustomers">
         <h2>متابعة الزبائن باليوزر</h2>
         <div class="grid2">
@@ -208,8 +237,9 @@
   </div>
 
   <script>
-    const STORE_KEY = 'shumookh_admin_v4';
+    const STORE_KEY = 'shumookh_admin_v5';
     const CUSTOMER_URL = 'https://kly248688-create.github.io/shumookh-coffee/';
+    const draftMedia = { drinks: null, sweets: null };
 
     function seed() {
       return {
@@ -217,8 +247,8 @@
         passwordHash: btoa('*999$'),
         lat: '36.3400',
         lng: '43.1300',
-        drinks: [{ name: 'إسبريسو شموخ', price: 3000, media: '', type: 'image' }],
-        sweets: [{ name: 'تشيز كيك لوتس', price: 5000, media: '', type: 'image' }],
+        drinks: [{ name: 'إسبريسو شموخ', price: 3000, mediaData: '', mediaType: 'image' }],
+        sweets: [{ name: 'تشيز كيك لوتس', price: 5000, mediaData: '', mediaType: 'image' }],
         customers: [{ code: '557m', name: 'محمود', visits: 5 }],
         orders: [
           {
@@ -246,7 +276,13 @@
     }
 
     function saveStore(s) {
-      localStorage.setItem(STORE_KEY, JSON.stringify(s));
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(s));
+        return true;
+      } catch {
+        setMsg('حجم الفيديو/الصورة أكبر من مساحة التخزين المحلية؛ جرّب ملف أصغر أو اربطه بـ Supabase Storage.');
+        return false;
+      }
     }
 
     function setMsg(t) {
@@ -314,6 +350,40 @@
       });
     }
 
+    function renderDraftPreview(kind) {
+      const box = document.getElementById(kind + 'Preview');
+      const d = draftMedia[kind];
+      if (!d || !d.mediaData) {
+        box.innerHTML = '<span class="muted">لم يتم اختيار صورة أو فيديو بعد</span>';
+        return;
+      }
+      box.innerHTML = d.mediaType === 'video'
+        ? `<div class="muted">معاينة فيديو قصير</div><video src="${d.mediaData}" controls playsinline></video>`
+        : `<div class="muted">معاينة صورة</div><img src="${d.mediaData}" alt="معاينة" />`;
+    }
+
+    function onMediaPicked(kind, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/');
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftMedia[kind] = {
+          mediaData: reader.result,
+          mediaType: isVideo ? 'video' : 'image'
+        };
+        renderDraftPreview(kind);
+        setMsg(isVideo ? 'تم اختيار مقطع الفيديو.' : 'تم اختيار الصورة.');
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function clearDraftMedia(kind) {
+      draftMedia[kind] = null;
+      renderDraftPreview(kind);
+    }
+
     function updateOrder(id, status) {
       const s = getStore();
       const o = s.orders.find(x => x.id === id);
@@ -330,12 +400,16 @@
       const isDrink = kind === 'drinks';
       const name = document.getElementById(isDrink ? 'drinkName' : 'sweetName').value.trim();
       const price = Number(document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value) || 0;
-      const media = document.getElementById(isDrink ? 'drinkMedia' : 'sweetMedia').value.trim();
-      const type = document.getElementById(isDrink ? 'drinkMediaType' : 'sweetMediaType').value;
       if (!name || !price) return setMsg('اكتب الاسم والسعر.');
+
+      const media = draftMedia[kind] || { mediaData: '', mediaType: 'image' };
       const s = getStore();
-      s[kind].unshift({ name, price, media, type });
-      saveStore(s);
+      s[kind].unshift({ name, price, mediaData: media.mediaData, mediaType: media.mediaType });
+      if (!saveStore(s)) return;
+
+      document.getElementById(isDrink ? 'drinkName' : 'sweetName').value = '';
+      document.getElementById(isDrink ? 'drinkPrice' : 'sweetPrice').value = '';
+      clearDraftMedia(kind);
       renderMenu(kind);
       setMsg(`تمت إضافة ${name}.`);
     }
@@ -380,12 +454,22 @@
     function renderMenu(kind) {
       const s = getStore();
       const target = document.getElementById(kind === 'drinks' ? 'drinksList' : 'sweetsList');
-      target.innerHTML = s[kind].map(i => `
-        <div class="item">
-          <strong>${i.name}</strong> — <span class="badge">${Number(i.price).toLocaleString()} د.ع</span>
-          <div class="muted">${i.media ? (i.type === 'video' ? 'فيديو: ' : 'صورة: ') + i.media : 'بدون وسائط'}</div>
-        </div>
-      `).join('');
+      target.innerHTML = s[kind].map(i => {
+        const mediaHtml = !i.mediaData
+          ? '<div class="muted">بدون صورة أو فيديو</div>'
+          : (i.mediaType === 'video'
+              ? `<video src="${i.mediaData}" controls playsinline></video>`
+              : `<img src="${i.mediaData}" alt="${i.name}" />`);
+        return `
+          <div class="item">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${i.name}</strong>
+              <span class="badge">${Number(i.price).toLocaleString()} د.ع</span>
+            </div>
+            ${mediaHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     function renderCustomers() {
@@ -403,6 +487,8 @@
       renderMenu('drinks');
       renderMenu('sweets');
       renderCustomers();
+      renderDraftPreview('drinks');
+      renderDraftPreview('sweets');
     }
   </script>
 </body>
