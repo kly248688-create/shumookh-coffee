@@ -54,6 +54,9 @@
     button.sec {
       background: #33251d; color: #f7efe8; border: 1px solid #5a4232;
     }
+    button.danger {
+      background: #7a2424; color: #fff;
+    }
     .icon-btn {
       width: 42px; height: 42px; padding: 0; font-size: 18px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -88,6 +91,11 @@
       margin-top: 8px; padding: 10px 12px; border-radius: 10px;
       background: #17110e; border: 1px solid #3c2b21; font-size: 13px; color: #e6b88a;
     }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
     .hidden { display: none; }
     @media (max-width: 560px) {
       .tabs { grid-template-columns: repeat(2, 1fr); }
@@ -102,7 +110,7 @@
         <img src="./1797870729443.jpg" alt="شعار قهوة شموخ" />
         <div>
           <h1>دخول إدارة قهوة شموخ</h1>
-          <div class="muted">رقم هاتف أو بريد إلكتروني + كلمة المرور</div>
+          <div class="muted" id="loginHint">رقم هاتف أو بريد إلكتروني + كلمة المرور</div>
         </div>
       </div>
 
@@ -113,7 +121,7 @@
       <input id="loginPass" type="password" placeholder="أدخل كلمة المرور" />
 
       <button style="width:100%;" onclick="login()">تسجيل الدخول</button>
-      <div class="msg" id="loginMsg">الافتراضي: أي هاتف/بريد + كلمة المرور *999$ (وتكدر تغيرها من الإعدادات).</div>
+      <div class="msg" id="loginMsg">أول مرة تكدر تدخل بأي رقم/بريد + *999$، وبعدها ثبّت الرقم والرمز من الإعدادات.</div>
     </div>
 
     <div class="hidden" id="panel">
@@ -125,15 +133,15 @@
             <div class="muted" id="adminAccountLabel"></div>
           </div>
         </div>
-        <button class="sec" onclick="logout()">خروج</button>
+        <button class="sec" onclick="openLogoutModal()">خروج</button>
       </div>
 
       <div class="card hidden" id="settingsCard">
-        <h2>إعدادات المدير</h2>
+        <h2>إعدادات المدير (تثبيت الحساب والرمز)</h2>
         <div class="grid2">
           <div>
             <label>رقم الهاتف أو البريد المعتمد</label>
-            <input id="cfgAccount" type="text" />
+            <input id="cfgAccount" type="text" placeholder="ثبّت الرقم أو البريد" />
           </div>
           <div>
             <label>كلمة المرور الجديدة</label>
@@ -149,7 +157,7 @@
           </div>
         </div>
         <div class="row">
-          <button onclick="saveSettings()">حفظ الإعدادات</button>
+          <button onclick="saveSettings()">تثبيت وحفظ الإعدادات</button>
           <button class="sec" onclick="copyCustomerLink()">نسخ رابط الزبون</button>
         </div>
       </div>
@@ -161,13 +169,11 @@
         <button class="tab" id="tabCustomers" onclick="switchTab('customers')">👥 الزبائن</button>
       </div>
 
-      <!-- 1. الطلبات -->
       <div class="card" id="secOrders">
         <h2>الطلبات (سفري / دلفري)</h2>
         <div id="ordersList"></div>
       </div>
 
-      <!-- 2. المشروبات -->
       <div class="card hidden" id="secDrinks">
         <h2>إضافة مشروب</h2>
         <div class="grid2">
@@ -194,7 +200,6 @@
         <div id="drinksList" style="margin-top:12px;"></div>
       </div>
 
-      <!-- 3. الحلويات -->
       <div class="card hidden" id="secSweets">
         <h2>إضافة حلى</h2>
         <div class="grid2">
@@ -221,7 +226,6 @@
         <div id="sweetsList" style="margin-top:12px;"></div>
       </div>
 
-      <!-- 4. الزبائن -->
       <div class="card hidden" id="secCustomers">
         <h2>متابعة الزبائن باليوزر</h2>
         <div class="grid2">
@@ -236,14 +240,32 @@
     </div>
   </div>
 
+  <!-- نافذة تأكيد الخروج -->
+  <div class="modal-backdrop" id="logoutModal">
+    <div class="card" style="width:100%;max-width:360px;margin:0;text-align:center;">
+      <h2>تأكيد الخروج</h2>
+      <p class="muted" style="margin:8px 0 16px;">هل أنت متأكد أنك تريد تخرج من لوحة الإدارة؟</p>
+      <div class="row" style="justify-content:center;">
+        <button class="danger" onclick="confirmLogout()">نعم، خروج</button>
+        <button class="sec" onclick="closeLogoutModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORE_KEY = 'shumookh_admin_v5';
+    const STORE_KEY = 'shumookh_admin_v6';
     const CUSTOMER_URL = 'https://kly248688-create.github.io/shumookh-coffee/';
     const draftMedia = { drinks: null, sweets: null };
+
+    function normalizeAccount(val) {
+      return (val || '').trim().toLowerCase().replace(/\s+/g, '');
+    }
 
     function seed() {
       return {
         account: '',
+        accountLocked: false,
+        sessionActive: false,
         passwordHash: btoa('*999$'),
         lat: '36.3400',
         lng: '43.1300',
@@ -289,31 +311,69 @@
       document.getElementById('panelMsg').textContent = t;
     }
 
-    function login() {
-      const id = document.getElementById('loginId').value.trim();
-      const pass = document.getElementById('loginPass').value;
-      const s = getStore();
-      if (!id) return (document.getElementById('loginMsg').textContent = 'اكتب رقم الهاتف أو البريد.');
-      if (btoa(pass) !== s.passwordHash) {
-        document.getElementById('loginMsg').textContent = 'كلمة المرور غير صحيحة.';
-        return;
-      }
-      if (!s.account) s.account = id;
-      saveStore(s);
-
+    function showPanel(s) {
       document.getElementById('loginCard').classList.add('hidden');
       document.getElementById('panel').classList.remove('hidden');
-      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + s.account;
-      document.getElementById('cfgAccount').value = s.account;
+      const lockBadge = s.accountLocked ? ' (مثبت)' : ' (غير مثبت بعد)';
+      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + (s.account || '—') + lockBadge;
+      document.getElementById('cfgAccount').value = s.account || '';
       document.getElementById('cfgLat').value = s.lat;
       document.getElementById('cfgLng').value = s.lng;
       renderAll();
     }
 
-    function logout() {
-      document.getElementById('loginPass').value = '';
+    function showLogin(s) {
       document.getElementById('panel').classList.add('hidden');
       document.getElementById('loginCard').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+      if (s.accountLocked && s.account) {
+        document.getElementById('loginHint').textContent = 'الدخول مقيّد بالحساب المثبّت: ' + s.account;
+        document.getElementById('loginMsg').textContent = 'أدخل الرقم/البريد المثبّت وكلمة المرور المعتمدة.';
+      } else {
+        document.getElementById('loginHint').textContent = 'رقم هاتف أو بريد إلكتروني + كلمة المرور';
+        document.getElementById('loginMsg').textContent = 'أول مرة تكدر تدخل بأي رقم/بريد + *999$، وبعدها ثبّت الرقم والرمز من الإعدادات.';
+      }
+    }
+
+    function login() {
+      const rawId = document.getElementById('loginId').value.trim();
+      const normId = normalizeAccount(rawId);
+      const pass = document.getElementById('loginPass').value;
+      const s = getStore();
+
+      if (!normId) {
+        document.getElementById('loginMsg').textContent = 'اكتب رقم الهاتف أو البريد.';
+        return;
+      }
+      if (btoa(pass) !== s.passwordHash) {
+        document.getElementById('loginMsg').textContent = 'كلمة المرور غير صحيحة.';
+        return;
+      }
+      if (s.accountLocked && s.account && normalizeAccount(s.account) !== normId) {
+        document.getElementById('loginMsg').textContent = 'هذا الحساب غير معتمد؛ الدخول مسموح فقط للرقم/البريد المثبّت.';
+        return;
+      }
+
+      if (!s.account) s.account = rawId;
+      s.sessionActive = true;
+      saveStore(s);
+      showPanel(s);
+    }
+
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.add('open');
+    }
+
+    function closeLogoutModal() {
+      document.getElementById('logoutModal').classList.remove('open');
+    }
+
+    function confirmLogout() {
+      const s = getStore();
+      s.sessionActive = false;
+      saveStore(s);
+      closeLogoutModal();
+      showLogin(s);
     }
 
     function toggleSettings() {
@@ -324,14 +384,18 @@
       const s = getStore();
       const acc = document.getElementById('cfgAccount').value.trim();
       const newPass = document.getElementById('cfgPass').value;
-      if (acc) s.account = acc;
+      if (!acc) return setMsg('اكتب رقم الهاتف أو البريد المعتمد لتثبيته.');
+
+      s.account = acc;
+      s.accountLocked = true;
       if (newPass.trim()) s.passwordHash = btoa(newPass.trim());
       s.lat = document.getElementById('cfgLat').value.trim() || s.lat;
       s.lng = document.getElementById('cfgLng').value.trim() || s.lng;
       saveStore(s);
+
       document.getElementById('cfgPass').value = '';
-      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + s.account;
-      setMsg('تم حفظ الإعدادات وتحديث كلمة المرور.');
+      document.getElementById('adminAccountLabel').textContent = 'الحساب: ' + s.account + ' (مثبت)';
+      setMsg('تم تثبيت الرقم/البريد والرمز؛ بعد أي خروج لن يدخل غير هذا الحساب.');
     }
 
     async function copyCustomerLink() {
@@ -489,6 +553,13 @@
       renderCustomers();
       renderDraftPreview('drinks');
       renderDraftPreview('sweets');
+    }
+
+    const initialStore = getStore();
+    if (initialStore.sessionActive) {
+      showPanel(initialStore);
+    } else {
+      showLogin(initialStore);
     }
   </script>
 </body>
