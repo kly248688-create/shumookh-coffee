@@ -54,6 +54,9 @@
     button.sec {
       background: #33251d; color: #f7efe8; border: 1px solid #5a4232;
     }
+    button.done {
+      background: #2b5938; color: #eafff0;
+    }
     button.danger {
       background: #7a2424; color: #fff;
     }
@@ -70,6 +73,11 @@
       padding: 10px 6px; font-size: 13px;
     }
     .tab.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
+    .filter-btn {
+      padding: 7px 12px; font-size: 12px; border-radius: 999px;
+      background: #1b1410; color: #cbb9a8; border: 1px solid #4a3527;
+    }
+    .filter-btn.active { background: #c88a4b; color: #140f0c; border-color: #c88a4b; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .item {
       background: #17110e; border: 1px solid #3c2b21; border-radius: 12px;
@@ -80,6 +88,7 @@
       display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-size: 11px; background: #2f2118; color: #e6b88a;
     }
+    .badge.done { background: #23472d; color: #d8ffe4; }
     .preview-box {
       background: #17110e; border: 1px dashed #5a4232; border-radius: 12px;
       padding: 10px; margin-bottom: 10px; text-align: center;
@@ -169,12 +178,21 @@
         <button class="tab" id="tabCustomers" onclick="switchTab('customers')">👥 الزبائن</button>
       </div>
 
+      <!-- 1. الطلبات -->
       <div class="card" id="secOrders">
-        <h2>الطلبات (سفري / دلفري)</h2>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <h2 style="margin:0;">الطلبات (سفري / دلفري)</h2>
+          <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="importLocalCustomerOrders()">سحب طلبات هذا الجهاز</button>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <button type="button" class="filter-btn active" id="fltActive" onclick="setOrderFilter('active')">الجارية</button>
+          <button type="button" class="filter-btn" id="fltDone" onclick="setOrderFilter('done')">المكتملة</button>
+          <button type="button" class="filter-btn" id="fltAll" onclick="setOrderFilter('all')">الكل</button>
+        </div>
         <div id="ordersList"></div>
       </div>
 
-      <!-- المشروبات -->
+      <!-- 2. المشروبات -->
       <div class="card hidden" id="secDrinks">
         <h2 id="drinksFormTitle">إضافة مشروب</h2>
         <div class="grid2">
@@ -204,7 +222,7 @@
         <div id="drinksList" style="margin-top:12px;"></div>
       </div>
 
-      <!-- الحلويات -->
+      <!-- 3. الحلويات -->
       <div class="card hidden" id="secSweets">
         <h2 id="sweetsFormTitle">إضافة حلى</h2>
         <div class="grid2">
@@ -234,6 +252,7 @@
         <div id="sweetsList" style="margin-top:12px;"></div>
       </div>
 
+      <!-- 4. الزبائن -->
       <div class="card hidden" id="secCustomers">
         <h2>متابعة الزبائن باليوزر</h2>
         <div class="grid2">
@@ -274,10 +293,12 @@
 
   <script>
     const STORE_KEY = 'shumookh_admin_v6';
+    const CUSTOMER_KEY = 'shumookh_v3';
     const CUSTOMER_URL = 'https://kly248688-create.github.io/shumookh-coffee/';
     const draftMedia = { drinks: null, sweets: null };
     const editingIndex = { drinks: null, sweets: null };
     let pendingDelete = null;
+    let orderFilter = 'active';
 
     function normalizeAccount(val) {
       return (val || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -436,6 +457,48 @@
       });
     }
 
+    function setOrderFilter(mode) {
+      orderFilter = mode;
+      ['active', 'done', 'all'].forEach(m => {
+        const id = 'flt' + m[0].toUpperCase() + m.slice(1);
+        document.getElementById(id).classList.toggle('active', m === mode);
+      });
+      renderOrders();
+    }
+
+    function importLocalCustomerOrders() {
+      try {
+        const cust = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || '{}');
+        const list = Array.isArray(cust.orders) ? cust.orders : [];
+        if (!list.length) return setMsg('لا توجد طلبات زبون محفوظة على هذا الجهاز.');
+
+        const s = getStore();
+        let added = 0;
+        list.forEach(o => {
+          if (!s.orders.some(x => x.id === o.id)) {
+            s.orders.unshift({
+              id: o.id,
+              name: o.name || cust.name || 'زبون',
+              code: o.userCode || cust.code || '—',
+              phone: o.phone || '—',
+              type: o.type || 'سفري',
+              address: o.address || 'استلام من المحل',
+              item: o.item || 'طلب',
+              itemPrice: Number(o.itemPrice) || 0,
+              deliveryFee: Number(o.deliveryFee) || 0,
+              status: o.status || 'بانتظار التسعير'
+            });
+            added++;
+          }
+        });
+        saveStore(s);
+        renderOrders();
+        setMsg(added ? `تم سحب ${added} طلب جديد.` : 'كل طلبات هذا الجهاز مسحوبة مسبقاً.');
+      } catch {
+        setMsg('تعذر قراءة طلبات الجهاز.');
+      }
+    }
+
     function renderDraftPreview(kind) {
       const box = document.getElementById(kind + 'Preview');
       const d = draftMedia[kind];
@@ -560,11 +623,12 @@
       const o = s.orders.find(x => x.id === id);
       if (!o) return;
       const feeInput = document.getElementById('fee_' + id);
-      if (feeInput) o.deliveryFee = Number(feeInput.value) || 0;
+      if (feeInput) o.deliveryFee = Math.max(0, Number(feeInput.value) || 0);
       o.status = status;
       saveStore(s);
       renderOrders();
-      setMsg(`تم تحديث الطلب ${id}: ${status} (المجموع: ${(o.itemPrice + o.deliveryFee).toLocaleString()} د.ع)`);
+      const total = (Number(o.itemPrice) || 0) + (Number(o.deliveryFee) || 0);
+      setMsg(`تم تحديث الطلب ${id}: ${status} (المجموع: ${total.toLocaleString()} د.ع)`);
     }
 
     function recordVisitByCode() {
@@ -586,22 +650,41 @@
 
     function renderOrders() {
       const s = getStore();
-      document.getElementById('ordersList').innerHTML = s.orders.map(o => `
-        <div class="item">
-          <div class="row" style="justify-content:space-between;">
-            <strong>${o.id} — ${o.name} <span class="badge">${o.code}</span></strong>
-            <span class="badge">${o.type} • ${o.status}</span>
+      const filtered = s.orders.filter(o => {
+        const isDone = o.status === 'مكتمل';
+        if (orderFilter === 'active') return !isDone;
+        if (orderFilter === 'done') return isDone;
+        return true;
+      });
+
+      if (!filtered.length) {
+        document.getElementById('ordersList').innerHTML = '<div class="muted">لا توجد طلبات في هذا القسم.</div>';
+        return;
+      }
+
+      document.getElementById('ordersList').innerHTML = filtered.map(o => {
+        const isDone = o.status === 'مكتمل';
+        const total = (Number(o.itemPrice) || 0) + (Number(o.deliveryFee) || 0);
+        return `
+          <div class="item">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${o.id} — ${o.name} <span class="badge">${o.code}</span></strong>
+              <span class="badge ${isDone ? 'done' : ''}">${o.type} • ${o.status}</span>
+            </div>
+            <div class="muted" style="margin:6px 0;">
+              الطلب: ${o.item} (${Number(o.itemPrice || 0).toLocaleString()} د.ع) | المجموع: <strong style="color:#e6b88a;">${total.toLocaleString()} د.ع</strong><br/>
+              الهاتف: ${o.phone} | العنوان: ${o.address}
+            </div>
+            <div class="row">
+              <input id="fee_${o.id}" type="number" style="width:150px;margin:0;" value="${Number(o.deliveryFee) || 0}" placeholder="كلفة التوصيل" />
+              <button onclick="updateOrder('${o.id}', 'قيد التجهيز')">تجهيز وتسعير</button>
+              <button class="sec" onclick="updateOrder('${o.id}', 'جاهز للاستلام')">جاهز</button>
+              <button class="sec" onclick="updateOrder('${o.id}', 'خرج للتوصيل')">خرج للتوصيل</button>
+              <button class="done" onclick="updateOrder('${o.id}', 'مكتمل')">مكتمل</button>
+            </div>
           </div>
-          <div class="muted" style="margin:6px 0;">
-            الطلب: ${o.item} (${o.itemPrice.toLocaleString()} د.ع) | الهاتف: ${o.phone} | العنوان: ${o.address}
-          </div>
-          <div class="row">
-            <input id="fee_${o.id}" type="number" style="width:160px;margin:0;" value="${o.deliveryFee}" placeholder="كلفة التوصيل" />
-            <button onclick="updateOrder('${o.id}', 'قيد التجهيز')">تجهيز وتسعير</button>
-            <button class="sec" onclick="updateOrder('${o.id}', 'جاهز للاستلام')">جاهز</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderMenu(kind) {
